@@ -4,8 +4,7 @@
 .ds AK \s-1AWK\s+1
 .ds EP \fIGAWK: Effective AWK Programming\fP
 .if !\w@\*(lq@ \{\
-.\" Recent-enough groff an.tmac does not seem to be in use,
-.\" so define the strings lq and rq.
+.\" The implementation doesn't seem to support the strings `lq` or `rq`.
 .	ie \n(.g \{\
 .		ds lq \(lq\"
 .		ds rq \(rq\"
@@ -15,7 +14,7 @@
 .		ds rq ''
 .	\}
 .\}
-.TH GAWK 1 "March 23 2025" "Free Software Foundation" "Utility Commands"
+.TH GAWK 1 "February 10 2026" "Free Software Foundation" "Utility Commands"
 .SH NAME
 gawk \- pattern scanning and processing language
 .SH SYNOPSIS
@@ -35,7 +34,8 @@ gawk \- pattern scanning and processing language
 .I program-text
 file .\|.\|.
 .SH README FIRST
-This manual page is provided as a courtesy.
+This manual page is provided as a
+.IR courtesy .
 Please note that the One Source Of Truth for
 .I gawk
 is the Texinfo manual, available online in several formats at
@@ -46,7 +46,17 @@ and available therefore via the
 command.
 .PP
 In the case of any contradiction between the Texinfo manual and
-this man page, the manual should be considered to be authoritative.
+this manual page, the Texinfo manual should be considered to be authoritative.
+.PP
+Note that the Info documentation, HTML web page(s), and PDF version of
+the manual all have the same content, since they are all generated
+from the same Texinfo source file.
+.PP
+Furthermore, the
+.I gawk
+maintainer reserves the right in the future to remove this manual page from
+the distribution or to severely truncate the content in order to
+ease his maintenance burden.
 .SH DESCRIPTION
 .I Gawk
 is the \*(GN Project's implementation of the \*(AK programming language.
@@ -396,6 +406,8 @@ and optional function definitions.
 .PP
 \fB@include "\fIfilename\^\fB"
 .br
+\fB@nsinclude "\fIfilename\^\fB"
+.br
 \fB@load "\fIfilename\^\fB"
 .br
 \fB@namespace "\fIname\^\fB"
@@ -430,6 +442,15 @@ This is equivalent
 to using the
 .B \-\^\-include
 option.
+.PP
+Lines beginning with
+.B @nsinclude
+also include files, but with two differences.
+First, the namespace in the included file is
+.I not
+reset to the default of
+.BR awk ,
+and such files may be included multiple times.
 .PP
 Lines beginning with
 .B @load
@@ -1563,6 +1584,7 @@ two-way I/O operator.
 .PD
 .BI /inet6/udp/ lport / rhost / rport
 Similar, but use UDP/IP instead of TCP/IP.
+.B "UDP support is obsolete and will be removed in the future."
 .SS Numeric Functions
 \*(AK has the following built-in arithmetic functions:
 .TP "\w'\fBsrand(\fR[\fIexpr\^\fR]\fB)\fR'u+1n"
@@ -2070,7 +2092,7 @@ The string will be one of
 \fB"strnum"\fP,
 \fB"unassigned"\fP,
 or
-\fB"undefined"\fP.
+\fB"untyped"\fP.
 .SS Internationalization Functions
 The following functions may be used from within your AWK program for
 translating strings at run-time.
@@ -2302,7 +2324,9 @@ and
 .B \-\^\-include
 options, and the
 .B @include
-directive.  If the initial search fails, the path is searched again after
+and
+.B @nsinclude
+directives.  If the initial search fails, the path is searched again after
 appending
 .B \&.awk
 to the filename.
@@ -2388,7 +2412,7 @@ status is 2.  On non-POSIX systems, this value may be mapped to
 .SH VERSION INFORMATION
 This man page documents
 .IR gawk ,
-version 5.3.
+version 5.4.
 .SH AUTHORS
 The original version of \*(UX
 .I awk
@@ -2522,7 +2546,7 @@ We thank him.
 Copyright \(co 1989, 1991, 1992, 1993, 1994, 1995, 1996,
 1997, 1998, 1999, 2001, 2002, 2003, 2004, 2005, 2007, 2009,
 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019,
-2020, 2021, 2022, 2023, 2024, 2025
+2020, 2021, 2022, 2023, 2024, 2025, 2026
 Free Software Foundation, Inc.
 .PP
 Permission is granted to make and distribute verbatim copies of

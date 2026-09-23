@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 1986, 1988, 1989, 1991-2025,
+ * Copyright (C) 1986, 1988, 1989, 1991-2026,
  * the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
@@ -327,7 +327,7 @@ int
 strncasecmpmbs(const unsigned char *s1, const unsigned char *s2, size_t n)
 {
 	size_t i1, i2, mbclen1, mbclen2, gap;
-	wchar_t wc1, wc2;
+	char32_t wc1, wc2;
 	mbstate_t mbs1, mbs2;
 
 	memset(& mbs1, 0, sizeof(mbs1));
@@ -338,7 +338,7 @@ strncasecmpmbs(const unsigned char *s1, const unsigned char *s2, size_t n)
 			mbclen1 = 1;
 			wc1 = btowc_cache(s1[i1]);
 		} else {
-			mbclen1 = mbrtowc(& wc1, (const char *)s1 + i1,
+			mbclen1 = mbrtoc32(& wc1, (const char *)s1 + i1,
 					  n - i1, & mbs1);
 			if (mbclen1 == (size_t) -1 || mbclen1 == (size_t) -2 || mbclen1 == 0) {
 				/* We treat it as a singlebyte character. */
@@ -350,7 +350,7 @@ strncasecmpmbs(const unsigned char *s1, const unsigned char *s2, size_t n)
 			mbclen2 = 1;
 			wc2 = btowc_cache(s2[i2]);
 		} else {
-			mbclen2 = mbrtowc(& wc2, (const char *)s2 + i2,
+			mbclen2 = mbrtoc32(& wc2, (const char *)s2 + i2,
 					  n - i2, & mbs2);
 			if (mbclen2 == (size_t) -1 || mbclen2 == (size_t) -2 || mbclen2 == 0) {
 				/* We treat it as a singlebyte character. */
@@ -465,7 +465,7 @@ do_index(int nargs)
 			if (l2 > l1)
 				break;
 			if (! do_single_byte && gawk_mb_cur_max > 1) {
-				const wchar_t *pos;
+				const char32_t *pos;
 
 				pos = wcasestrstr(s1->wstptr, s1->wstlen, s2->wstptr, s2->wstlen);
 				if (pos == NULL)
@@ -497,7 +497,7 @@ do_index(int nargs)
 				break;
 			}
 			if (! do_single_byte && gawk_mb_cur_max > 1) {
-				const wchar_t *pos;
+				const char32_t *pos;
 
 				pos = wstrstr(s1->wstptr, s1->wstlen, s2->wstptr, s2->wstlen);
 				if (pos == NULL)
@@ -587,16 +587,10 @@ do_length(int nargs)
 	check_exact_args(nargs, "length", 1);
 
 	tmp = POP();
-	if (tmp->type == Node_var_array) {
-		static bool warned = false;
-		unsigned long size;
 
-		if (do_posix)
-			fatal(_("length: received array argument"));
-   		if (do_lint_extensions && ! warned) {
-			warned = true;
-			lintwarn(_("`length(array)' is a gawk extension"));
-		}
+	// As of the 2024 POSIX standard, length(array) is standardized. Yay!
+	if (tmp->type == Node_var_array) {
+		unsigned long size;
 
 		/*
 		 * Support for deferred loading of array elements requires that
@@ -732,12 +726,12 @@ do_substr(int nargs)
 			_("substr: non-integer length %g will be truncated"),
 					d_length);
 
-			if (d_length > SIZE_MAX)
+			if (d_length > (double) SIZE_MAX)
 				lintwarn(
 			_("substr: length %g too big for string indexing, truncating to %g"),
 					d_length, (double) SIZE_MAX);
 		}
-		if (d_length < SIZE_MAX)
+		if (d_length < (double) SIZE_MAX)
 			length = d_length;
 		else
 			length = SIZE_MAX;
@@ -755,7 +749,7 @@ do_substr(int nargs)
 			 d_index);
 
 	/* awk indices are from 1, C's are from 0 */
-	if (d_index <= SIZE_MAX)
+	if (d_index <= (double) SIZE_MAX)
 		indx = d_index - 1;
 	else
 		indx = SIZE_MAX;
@@ -808,7 +802,7 @@ do_substr(int nargs)
 	else {
 		/* multibyte case, more work */
 		size_t result;
-		wchar_t *wp;
+		char32_t *wp;
 		mbstate_t mbs;
 		char *substr, *cp;
 
@@ -821,7 +815,7 @@ do_substr(int nargs)
 		emalloc(substr, char *, (length * gawk_mb_cur_max) + 1);
 		wp = t1->wstptr + indx;
 		for (cp = substr; length > 0; length--) {
-			result = wcrtomb(cp, *wp, & mbs);
+			result = c32rtomb(cp, *wp, & mbs);
 			if (result == (size_t) -1)	/* what to do? break seems best */
 				break;
 			cp += result;
@@ -1103,20 +1097,14 @@ do_system(int nargs)
 		 * divides the result by 256.  That normally gives the
 		 * exit status but gives a weird result for death-by-signal.
 		 * So we compromise as follows:
+		 *
+		 * 7/2025. BWK awk now does what we do to sanitize the
+		 * status.  I removed the MinGW code for do_traditional
+		 * since we no longer care about that option here.
 		 */
 		ret = status;
-		if (status != -1) {
-			if (do_posix)
-				;	/* leave it alone, full 16 bits */
-			else if (do_traditional)
-#ifdef __MINGW32__
-				ret = (((unsigned)status) & ~0xC0000000);
-#else
-				ret = (status / 256.0);
-#endif
-			else
-				ret = sanitize_exit_status(status);
-		}
+		if (status != -1 && ! do_posix)
+			ret = sanitize_exit_status(status);
 
 		if ((BINMODE & BINMODE_INPUT) != 0)
 			os_setbinmode(fileno(stdin), O_BINARY);
@@ -1143,6 +1131,7 @@ do_print(int nargs, int redirtype)
 
 	if (redirtype != 0) {
 		redir_exp = PEEK(nargs);
+		redir_exp = elem_new_to_scalar(redir_exp);
 		if (redir_exp->type != Node_val)
 			fatal(_("attempt to use array `%s' in a scalar context"), array_vname(redir_exp));
 		rp = redirect(redir_exp, redirtype, & errflg, true);
@@ -1266,7 +1255,7 @@ do_print_rec(int nargs, int redirtype)
 /* is_wupper --- function version of iswupper for passing function pointers */
 
 static int
-is_wupper(wchar_t c)
+is_wupper(char32_t c)
 {
 	return iswupper(c);
 }
@@ -1274,7 +1263,7 @@ is_wupper(wchar_t c)
 /* is_wlower --- function version of iswlower for passing function pointers */
 
 static int
-is_wlower(wchar_t c)
+is_wlower(char32_t c)
 {
 	return iswlower(c);
 }
@@ -1282,7 +1271,7 @@ is_wlower(wchar_t c)
 /* to_wupper --- function version of towupper for passing function pointers */
 
 static int
-to_wlower(wchar_t c)
+to_wlower(char32_t c)
 {
 	return towlower(c);
 }
@@ -1290,7 +1279,7 @@ to_wlower(wchar_t c)
 /* to_wlower --- function version of towlower for passing function pointers */
 
 static int
-to_wupper(wchar_t c)
+to_wupper(char32_t c)
 {
 	return towupper(c);
 }
@@ -1298,13 +1287,13 @@ to_wupper(wchar_t c)
 /* wide_change_case --- generic case converter for wide characters */
 
 static void
-wide_change_case(wchar_t *wstr,
+wide_change_case(char32_t *wstr,
 			size_t wlen,
-			int (*is_x)(wchar_t c),
-			int (*to_y)(wchar_t c))
+			int (*is_x)(char32_t c),
+			int (*to_y)(char32_t c))
 {
 	size_t i;
-	wchar_t *wcp;
+	char32_t *wcp;
 
 	for (i = 0, wcp = wstr; i < wlen; i++, wcp++)
 		if (is_x(*wcp))
@@ -1314,7 +1303,7 @@ wide_change_case(wchar_t *wstr,
 /* wide_toupper --- map a wide string to upper case */
 
 static void
-wide_toupper(wchar_t *wstr, size_t wlen)
+wide_toupper(char32_t *wstr, size_t wlen)
 {
 	wide_change_case(wstr, wlen, is_wlower, to_wupper);
 }
@@ -1322,7 +1311,7 @@ wide_toupper(wchar_t *wstr, size_t wlen)
 /* wide_tolower --- map a wide string to lower case */
 
 static void
-wide_tolower(wchar_t *wstr, size_t wlen)
+wide_tolower(char32_t *wstr, size_t wlen)
 {
 	wide_change_case(wstr, wlen, is_wupper, to_wlower);
 }
@@ -1562,12 +1551,12 @@ do_srand(int nargs)
 	check_args_min_max(nargs, "srand", 0, 1);
 
 	if (nargs == 0)
-		srandom((unsigned int) (save_seed = (long) time((time_t *) 0)));
+		srandom((unsigned int) (save_seed = (unsigned long) time((time_t *) 0)));
 	else {
 		tmp = POP_SCALAR();
 		if (do_lint && (fixtype(tmp)->flags & NUMBER) == 0)
 			lintwarn(_("%s: received non-numeric argument"), "srand");
-		srandom((unsigned int) (save_seed = (long) force_number(tmp)->numbr));
+		srandom((unsigned int) (save_seed = (unsigned long) force_number(tmp)->numbr));
 		DEREF(tmp);
 	}
 	return make_number((AWKNUM) ret);
@@ -1585,7 +1574,7 @@ do_match(int nargs)
 	int rstart, len, ii;
 	int rlength;
 	Regexp *rp;
-	regoff_t s;
+	ssize_t s;
 	char *start;
 	char *buf = NULL;
 	char buff[100];
@@ -1610,8 +1599,8 @@ do_match(int nargs)
 	if (do_lint && (fixtype(t1)->flags & (STRING|USER_INPUT)) == 0)
 		lintwarn(_("%s: received non-string first argument"), "match");
 
-	rstart = research(rp, t1->stptr, 0, t1->stlen, RE_NEED_START);
-	if (rstart >= 0) {	/* match succeded */
+	rstart = research(rp, t1->stptr, 0, t1->stlen, RE_NEED_START|RE_NEED_SUB);
+	if (rstart >= 0) {	/* match succeeded */
 		size_t *wc_indices = NULL;
 
 		rlength = REEND(rp, t1->stptr) - RESTART(rp, t1->stptr);	/* byte length */
@@ -1687,6 +1676,14 @@ do_match(int nargs)
 	}
 
 	DEREF(t1);
+	// Someone used $0 as the second parameter. We have to treat
+	// it with extra TLC.
+	if (tre->type == Node_dynregex
+	    && tre->re_exp->valref > 1
+	    && (tre->re_exp->flags & MALLOC) == 0) {
+		unref(tre->re_exp);
+		tre->re_exp = NULL;
+	}
 	unref(RSTART_node->var_value);
 	RSTART_node->var_value = make_number((AWKNUM) rstart);
 	unref(RLENGTH_node->var_value);
@@ -1822,6 +1819,7 @@ do_sub(int nargs, unsigned int flags)
 	long current;
 	bool lastmatchnonzero;
 	char *mb_indices = NULL;
+	int searchflags = RE_NEED_START;
 
 	if ((flags & GENSUB) != 0) {
 		double d;
@@ -1844,7 +1842,7 @@ do_sub(int nargs, unsigned int flags)
 			d = get_number_d(glob_flag);
 			if (d < 1)
 				how_many = 1;
-			else if (d < LONG_MAX)
+			else if (d < (double) LONG_MAX)
 				how_many = d;
 			else
 				how_many = LONG_MAX;
@@ -1856,6 +1854,7 @@ do_sub(int nargs, unsigned int flags)
 			}
 		}
 		DEREF(glob_flag);
+		searchflags |= RE_NEED_SUB;
 	} else {
 		if ((flags & GSUB) != 0) {
 			check_exact_args(nargs, "gsub", 3);
@@ -1887,7 +1886,7 @@ do_sub(int nargs, unsigned int flags)
 	decr_sp();		/* regexp, already updated above */
 
 	/* do the search early to avoid work on non-match */
-	if (research(rp, target->stptr, 0, target->stlen, RE_NEED_START) == -1 ||
+	if (research(rp, target->stptr, 0, target->stlen, searchflags) == -1 ||
 			RESTART(rp, target->stptr) > target->stlen)
 		goto done;
 
@@ -2115,7 +2114,9 @@ do_sub(int nargs, unsigned int flags)
 
 		if ((current >= how_many && ! global)
 		    || ((long) textlen <= 0 && matchstart == matchend)
-		    || research(rp, target->stptr, text - target->stptr, textlen, RE_NEED_START) == -1)
+		    || research(rp, target->stptr, text - target->stptr,
+			    use_gnu_matchers ? textlen : target->stlen,
+			    RE_NEED_START) == -1)
 			break;
 
 	}
@@ -2444,20 +2445,25 @@ do_lshift(int nargs)
 	if (val < 0 || shift < 0)
 		fatal(_("lshift(%f, %f): negative values are not allowed"), val, shift);
 
-	if (do_lint) {
-		if (double_to_int(val) != val || double_to_int(shift) != shift)
-			lintwarn(_("lshift(%f, %f): fractional values will be truncated"), val, shift);
-		if (shift >= sizeof(uintmax_t) * CHAR_BIT)
-			lintwarn(_("lshift(%f, %f): too large shift value will give strange results"), val, shift);
+	if (do_lint && (double_to_int(val) != val || double_to_int(shift) != shift))
+		lintwarn(_("lshift(%f, %f): fractional values will be truncated"), val, shift);
+
+	if (shift < sizeof(uintmax_t) * CHAR_BIT) {
+		// within range
+		uval = (uintmax_t) val;
+		ushift = (uintmax_t) shift;
+
+		res = uval << ushift;
+	} else {
+		// out of range
+		if (do_lint)
+			lintwarn(_("lshift(%f, %f): too large shift value returns zero"), val, shift);
+		res = 0;
 	}
 
 	DEREF(s1);
 	DEREF(s2);
 
-	uval = (uintmax_t) val;
-	ushift = (uintmax_t) shift;
-
-	res = uval << ushift;
 	return make_integer(res);
 }
 
@@ -2485,20 +2491,25 @@ do_rshift(int nargs)
 	if (val < 0 || shift < 0)
 		fatal(_("rshift(%f, %f): negative values are not allowed"), val, shift);
 
-	if (do_lint) {
-		if (double_to_int(val) != val || double_to_int(shift) != shift)
-			lintwarn(_("rshift(%f, %f): fractional values will be truncated"), val, shift);
-		if (shift >= sizeof(uintmax_t) * CHAR_BIT)
-			lintwarn(_("rshift(%f, %f): too large shift value will give strange results"), val, shift);
+	if (do_lint && (double_to_int(val) != val || double_to_int(shift) != shift))
+		lintwarn(_("rshift(%f, %f): fractional values will be truncated"), val, shift);
+
+	if (shift < sizeof(uintmax_t) * CHAR_BIT) {
+		// within range
+		uval = (uintmax_t) val;
+		ushift = (uintmax_t) shift;
+
+		res = uval >> ushift;
+	} else {
+		// out of range
+		if (do_lint)
+			lintwarn(_("rshift(%f, %f): too large shift value returns zero"), val, shift);
+		res = 0;
 	}
 
 	DEREF(s1);
 	DEREF(s2);
 
-	uval = (uintmax_t) val;
-	ushift = (uintmax_t) shift;
-
-	res = uval >> ushift;
 	return make_integer(res);
 }
 
@@ -2660,6 +2671,8 @@ nondec2awknum(char *str, size_t len, char **endptr)
 	char save;
 	short val;
 	char *start = str;
+	size_t savelen = len;
+	bool is_hex_float = false;
 
 	if (len >= 2 && *str == '0' && (str[1] == 'x' || str[1] == 'X')) {
 		/*
@@ -2702,6 +2715,14 @@ nondec2awknum(char *str, size_t len, char **endptr)
 			case 'F':
 				val = *str - 'A' + 10;
 				break;
+			case 'p':
+			case 'P':
+			case '.':
+				// restore the string
+				str = start;
+				len = savelen;
+				is_hex_float = true;
+				goto floating_point_hex;
 			default:
 				if (endptr)
 					*endptr = str;
@@ -2731,8 +2752,13 @@ nondec2awknum(char *str, size_t len, char **endptr)
 			*endptr = str;
 	} else {
 decimal:
+floating_point_hex:
 		save = str[len];
 		str[len] = '\0';
+		if (is_hex_float
+		    && strchr(str, 'p') == NULL
+		    && strchr(str, 'P') == NULL)
+			fatal(_("hexadecimal floating point constants require an exponent"));
 		retval = strtod(str, endptr);
 		str[len] = save;
 	}
@@ -3052,9 +3078,9 @@ do_bindtextdomain(int nargs)
 /*
  * We define the semantics as:
  * 	numerator = int(numerator)
- *	denominator = int(denonmator)
- *	quotient = int(numerator / denomator)
- *	remainder = int(numerator % denomator)
+ *	denominator = int(denominator)
+ *	quotient = int(numerator / denominator)
+ *	remainder = int(numerator % denominator)
  */
 
 NODE *
@@ -3242,9 +3268,10 @@ do_typeof(int nargs)
 		}
 		break;
 	case Node_var_new:
+		deref = false;
+		// fall through
 	case Node_elem_new:
 		res = "untyped";
-		deref = false;
 		break;
 	case Node_array_ref:
 		/*
@@ -3329,47 +3356,155 @@ do_mkbool(int nargs)
 
 /* gawk_system --- specialized version for gawk */
 
+/*
+ * 7/2025: This got messier because we need to ignore SIGINT and SIGQUIT
+ * and block SIGCHLD while running (see the POSIX description of system()).
+ * Blocking is only possible with the POSIX sigaction/sigprocmask APIs.
+ * We do our best here, but it ain't pretty.
+ */
+
 int
 gawk_system(const char *command)
 {
-#if defined(VMS) || defined(__MINGW32__)
+#if defined(VMS) || defined(__MINGW32__) || defined(_MSC_VER)
 	return system(command);
-#else /* ! (defined(VMS) || defined(__MINGW32__)) */
+#else /* ! (defined(VMS) || defined(__MINGW32__) || defined(_MSC_VER)) */
 	pid_t childpid;
 	int status;
+
+	// In the parent, before the fork
+#ifdef HAVE_SIGPROCMASK
+	sigset_t set, oldset;
+
+	sigemptyset(& set);
+	sigaddset(& set, SIGCHLD);
+	sigprocmask(SIG_BLOCK, & set, & oldset);
+
+	struct sigaction action, old_int_action, old_quit_action;
+
+	sigemptyset(& action.sa_mask);
+	action.sa_flags = 0;
+	action.sa_handler = SIG_IGN;
+	sigaction(SIGINT, & action, & old_int_action);
+	sigaction(SIGQUIT, & action, & old_quit_action);
+#else
+	void (*istat)(int), (*qstat)(int);
+
+	istat = signal(SIGINT, SIG_IGN);
+	qstat = signal(SIGQUIT, SIG_IGN);
+#endif
 
 	if ((childpid = fork()) == 0) {
 		// child
 		set_sigpipe_to_default();
+		// in the child, restore defaults
+#ifdef HAVE_SIGPROCMASK
+		sigprocmask(SIG_SETMASK, & oldset, NULL);
+		sigaction(SIGINT, & old_int_action, NULL);
+		sigaction(SIGQUIT, & old_quit_action, NULL);
+#else
+		istat = signal(SIGINT, istat);
+		qstat = signal(SIGQUIT, qstat);
+#endif
 		execl("/bin/sh", "sh", "-c", command, NULL);
 		_exit(errno == ENOENT ? 127 : 126);
+
+		return 0;	// silence compiler warnings
 	} else {
 		// parent
 		status = wait_any(childpid);
 
+		// in the parent, restore stuff after getting the status
+#ifdef HAVE_SIGPROCMASK
+		sigprocmask(SIG_SETMASK, & oldset, NULL);
+		sigaction(SIGINT, & old_int_action, NULL);
+		sigaction(SIGQUIT, & old_quit_action, NULL);
+#else
+		istat = signal(SIGINT, istat);
+		qstat = signal(SIGQUIT, qstat);
+#endif
+
 		return status;
 	}
-#endif /* defined(VMS) || defined(__MINGW32__) */
+#endif /* ! (defined(VMS) || defined(__MINGW32__) || defined(_MSC_VER)) */
 }
 
-#if 0
-// test program
+/* do_dump_node --- dump the offsets of the NODE struct */
 
-int main(int argc, char **argv)
+NODE *
+do_dump_node(int nargs)
 {
-	struct lconv *l;
-
-	setlocale(LC_ALL, "");
-	l = localeconv();
-
-	const char *new = add_thousands("12345678901234567890.54321", l);
-	printf("%s\n", new);
-	free((void*) new);
-
-	new = add_thousands("12345678901234567890", l);
-	printf("%s\n", new);
-	free((void*) new);
-
-	return 0;
-}
+	printf("MB_CUR_MAX = %u\n", (int) MB_CUR_MAX);
+	printf("sizeof(int) = %zu\n", sizeof(int));
+	printf("sizeof(long) = %zu\n", sizeof(long));
+#ifdef HAVE_LONG_LONG_INT
+	printf("sizeof(long long) = %zu\n", sizeof(long long));
 #endif
+	printf("sizeof(void *) = %zu\n", sizeof(void *));
+	printf("\n");
+	fflush(stdout);
+
+	FILE *fp = popen("sort -n", "w");
+	if (fp == NULL)
+		return Nnull_string;
+
+	fprintf(fp, "%zu\tarray_base\n", offsetof(NODE, array_base));
+	fprintf(fp, "%zu\tarray_capacity\n", offsetof(NODE, array_capacity));
+	fprintf(fp, "%zu\tarray_funcs\n", offsetof(NODE, array_funcs));
+	fprintf(fp, "%zu\tarray_size\n", offsetof(NODE, array_size));
+	fprintf(fp, "%zu\tbuckets\n", offsetof(NODE, buckets));
+	fprintf(fp, "%zu\tcode_ptr\n", offsetof(NODE, code_ptr));
+	fprintf(fp, "%zu\tcomment_type\n", offsetof(NODE, comment_type));
+	fprintf(fp, "%zu\tcur_idx	\n", offsetof(NODE, cur_idx	));
+	fprintf(fp, "%zu\tdup_ent\n", offsetof(NODE, dup_ent));
+	fprintf(fp, "%zu\telemnew_parent\n", offsetof(NODE, elemnew_parent));
+	fprintf(fp, "%zu\telemnew_vname\n", offsetof(NODE, elemnew_vname));
+	fprintf(fp, "%zu\tflags\n", offsetof(NODE, flags));
+	fprintf(fp, "%zu\tfor_array\n", offsetof(NODE, for_array));
+	fprintf(fp, "%zu\tfor_list\n", offsetof(NODE, for_list));
+	fprintf(fp, "%zu\tfor_list_size\n", offsetof(NODE, for_list_size));
+	fprintf(fp, "%zu\tfparms\n", offsetof(NODE, fparms));
+	fprintf(fp, "%zu\tfunc_node\n", offsetof(NODE, func_node));
+	fprintf(fp, "%zu\tlnode\n", offsetof(NODE, lnode));
+#ifdef HAVE_MPFR
+	fprintf(fp, "%zu\tmpg_i\n", offsetof(NODE, mpg_i));
+	fprintf(fp, "%zu\tmpg_numbr\n", offsetof(NODE, mpg_numbr));
+#endif
+	fprintf(fp, "%zu\tnodes\n", offsetof(NODE, nodes));
+	fprintf(fp, "%zu\tnumbr\n", offsetof(NODE, numbr));
+	fprintf(fp, "%zu\torig_array\n", offsetof(NODE, orig_array));
+	fprintf(fp, "%zu\tparam\n", offsetof(NODE, param));
+	fprintf(fp, "%zu\tparam_cnt\n", offsetof(NODE, param_cnt));
+	fprintf(fp, "%zu\tparent_array\n", offsetof(NODE, parent_array));
+	fprintf(fp, "%zu\tprev_array\n", offsetof(NODE, prev_array));
+	fprintf(fp, "%zu\tprev_frame_size\n", offsetof(NODE, prev_frame_size));
+	fprintf(fp, "%zu\tre_cnt\n", offsetof(NODE, re_cnt));
+	fprintf(fp, "%zu\tre_exp\n", offsetof(NODE, re_exp));
+	fprintf(fp, "%zu\tre_flags\n", offsetof(NODE, re_flags));
+	fprintf(fp, "%zu\tre_reg\n", offsetof(NODE, re_reg));
+	fprintf(fp, "%zu\tre_text\n", offsetof(NODE, re_text));
+	fprintf(fp, "%zu\treti\n", offsetof(NODE, reti));
+	fprintf(fp, "%zu\trnode\n", offsetof(NODE, rnode));
+	fprintf(fp, "%zu\tstack\n", offsetof(NODE, stack));
+	fprintf(fp, "%zu\tstfmt\n", offsetof(NODE, stfmt));
+	fprintf(fp, "%zu\tstlen\n", offsetof(NODE, stlen));
+	fprintf(fp, "%zu\tstptr\n", offsetof(NODE, stptr));
+#ifdef HAVE_MPFR
+	fprintf(fp, "%zu\tstrndmode\n", offsetof(NODE, strndmode));
+#endif
+	fprintf(fp, "%zu\ttable_size\n", offsetof(NODE, table_size));
+	fprintf(fp, "%zu\ttype\n", offsetof(NODE, type));
+	fprintf(fp, "%zu\ttyped_re\n", offsetof(NODE, typed_re));
+	fprintf(fp, "%zu\tvalref\n", offsetof(NODE, valref));
+	fprintf(fp, "%zu\tvar_assign\n", offsetof(NODE, var_assign));
+	fprintf(fp, "%zu\tvar_update\n", offsetof(NODE, var_update));
+	fprintf(fp, "%zu\tvar_value\n", offsetof(NODE, var_value));
+	fprintf(fp, "%zu\tvname\n", offsetof(NODE, vname));
+	fprintf(fp, "%zu\twstlen\n", offsetof(NODE, wstlen));
+	fprintf(fp, "%zu\twstptr\n", offsetof(NODE, wstptr));
+	fprintf(fp, "%zu\txarray\n", offsetof(NODE, xarray));
+
+	pclose(fp);
+
+	return Nnull_string;
+}

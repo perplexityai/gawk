@@ -1,3 +1,7 @@
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
 BEGIN {
     FPAT = "([^,]*)|(\"([^\"]|\"\")+\")"
     OFS = "\t"    # Print tab-separated values
@@ -11,6 +15,6 @@ BEGIN {
             gsub(/""/, "\"", $i)    # Convert "" to "
         }
     }
-    $1 = $1	# force rebuild of the record
+    $1 = $1    # force rebuild of the record
     print
 }

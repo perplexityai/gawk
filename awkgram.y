@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 1986, 1988, 1989, 1991-2025 the Free Software Foundation, Inc.
+ * Copyright (C) 1986, 1988, 1989, 1991-2026 the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
  * AWK Programming Language.
@@ -182,6 +182,8 @@ static INSTRUCTION *ip_beginfile;
 INSTRUCTION *main_beginfile;
 static bool called_from_eval = false;
 
+static bool include_use_current_namespace = false;
+
 static inline INSTRUCTION *list_create(INSTRUCTION *x);
 static inline INSTRUCTION *list_append(INSTRUCTION *l, INSTRUCTION *x);
 static inline INSTRUCTION *list_prepend(INSTRUCTION *l, INSTRUCTION *x);
@@ -206,7 +208,7 @@ extern double fmod(double x, double y);
 %token LEX_AND LEX_OR INCREMENT DECREMENT
 %token LEX_BUILTIN LEX_LENGTH
 %token LEX_EOF
-%token LEX_INCLUDE LEX_EVAL LEX_LOAD LEX_NAMESPACE
+%token LEX_INCLUDE LEX_EVAL LEX_LOAD LEX_NAMESPACE LEX_NSINCLUDE
 %token NEWLINE
 
 /* Lowest to highest */
@@ -299,6 +301,16 @@ rule
 		yyerrok;
 	  }
 	| '@' LEX_INCLUDE source statement_term
+	  {
+		want_source = false;
+		at_seen--;
+		if ($3 != NULL && $4 != NULL) {
+			SRCFILE *s = (SRCFILE *) $3;
+			s->comment = $4;
+		}
+		yyerrok;
+	  }
+	| '@' LEX_NSINCLUDE source statement_term
 	  {
 		want_source = false;
 		at_seen--;
@@ -563,7 +575,7 @@ regexp
 			if (len == 0)
 				lintwarn_ln($3->source_line,
 					_("regexp constant `//' looks like a C++ comment, but is not"));
-			else if (re[0] == '*' && re[len-1] == '*')
+			else if (use_gnu_matchers && re[0] == '*' && re[len-1] == '*')
 				/* possible C comment */
 				lintwarn_ln($3->source_line,
 					_("regexp constant `/%s/' looks like a C comment, but is not"), re);
@@ -1275,36 +1287,6 @@ regular_print:
 		} else {
 			$1->expr_count = sub_counter;
 			$$ = list_append(list_append($4, $2), $1);
-		}
-	  }
-	| LEX_DELETE '(' NAME ')'
-		  /*
-		   * this is for tawk compatibility. maybe the warnings
-		   * should always be done.
-		   */
-	  {
-		static bool warned = false;
-		char *arr = $3->lextok;
-
-		if (do_lint && ! warned) {
-			warned = true;
-			lintwarn_ln($1->source_line,
-				_("`delete(array)' is a non-portable tawk extension"));
-		}
-		if (do_traditional) {
-			error_ln($1->source_line,
-				_("`delete(array)' is a non-portable tawk extension"));
-		}
-		$3->memory = variable($3->source_line, arr, Node_var_new);
-		$3->opcode = Op_push_array;
-		$1->expr_count = 0;
-		$$ = list_append(list_create($3), $1);
-
-		if (! do_posix && ! do_traditional) {
-			if ($3->memory == symbol_table)
-				fatal(_("`delete' is not allowed with SYMTAB"));
-			else if ($3->memory == func_table)
-				fatal(_("`delete' is not allowed with FUNCTAB"));
 		}
 	  }
 	| exp
@@ -2287,6 +2269,7 @@ static const struct token tokentab[] = {
 {"BEGINFILE",	Op_rule,	 LEX_BEGINFILE,	GAWKX,		0,	0},
 {"END",		Op_rule,	 LEX_END,	0,		0,	0},
 {"ENDFILE",	Op_rule,	 LEX_ENDFILE,	GAWKX,		0,	0},
+{"_dump_node",	Op_builtin,      LEX_BUILTIN,	GAWKX|A(0)|DEBUG_USE,	do_dump_node,	0},
 #ifdef ARRAYDEBUG
 {"adump",	Op_builtin,    LEX_BUILTIN,	GAWKX|A(1)|A(2)|DEBUG_USE,	do_adump,	0},
 #endif
@@ -2336,6 +2319,7 @@ static const struct token tokentab[] = {
 {"namespace",  	Op_symbol,	 LEX_NAMESPACE,	GAWKX,		0,	0},
 {"next",	Op_K_next,	 LEX_NEXT,	0,		0,	0},
 {"nextfile",	Op_K_nextfile, LEX_NEXTFILE,	0,		0,	0},
+{"nsinclude",	Op_symbol,	 LEX_NSINCLUDE,	GAWKX,	0,	0},
 {"or",		Op_builtin,    LEX_BUILTIN,	GAWKX,		do_or,	MPF(or)},
 {"patsplit",	Op_builtin,    LEX_BUILTIN,	GAWKX|A(2)|A(3)|A(4), do_patsplit,	0},
 {"print",	Op_K_print,	 LEX_PRINT,	0,		0,	0},
@@ -2470,7 +2454,7 @@ print_included_from()
 	saveline = sourceline;
 	sourceline = 0;
 
-	for (s = sourcefile; s != NULL && s->stype == SRC_INC; ) {
+	for (s = sourcefile; s != NULL && (s->stype == SRC_INC || s->stype == SRC_NSINC); ) {
 		s = s->next;
 		if (s == NULL || s->fd <= INVALID_HANDLE)
 			continue;
@@ -2482,10 +2466,10 @@ print_included_from()
 		msg("%s %s:%d%c",
 			s->prev == sourcefile ? "In file included from"
 					  : "                 from",
-			(s->stype == SRC_INC ||
+			(s->stype == SRC_INC || s->stype == SRC_NSINC ||
 				 s->stype == SRC_FILE) ? s->src : "cmd. line",
 			line,
-			s->stype == SRC_INC ? ',' : ':'
+			s->stype != SRC_FILE ? ',' : ':'
 		);
 	}
 	sourceline = saveline;
@@ -2887,7 +2871,7 @@ add_srcfile(enum srctype stype, char *src, SRCFILE *thisfile, bool *already_incl
 
 	/* N.B. We do not eliminate duplicate SRC_FILE (-f) programs. */
 	for (s = srcfiles->next; s != srcfiles; s = s->next) {
-		if ((s->stype == SRC_FILE || s->stype == SRC_INC || s->stype == SRC_EXTLIB) && files_are_same(path, s)) {
+		if ((s->stype == SRC_FILE || s->stype == SRC_INC || s->stype == SRC_NSINC || s->stype == SRC_EXTLIB) && files_are_same(path, s)) {
 			if (stype == SRC_INC || stype == SRC_EXTLIB) {
 				/* eliminate duplicates */
 				if ((stype == SRC_INC) && (s->stype == SRC_FILE))
@@ -2952,7 +2936,8 @@ include_source(INSTRUCTION *file, void **srcfile_p)
 		return true;
 	}
 
-	s = add_srcfile(SRC_INC, src, sourcefile, &already_included, &errcode);
+	s = add_srcfile(include_use_current_namespace ? SRC_NSINC : SRC_INC,
+		src, sourcefile, &already_included, &errcode);
 	if (s == NULL) {
 		if (already_included)
 			return true;
@@ -2979,7 +2964,12 @@ include_source(INSTRUCTION *file, void **srcfile_p)
 	lasttok = 0;
 	lexeof = false;
 	eof_warned = false;
-	current_namespace = awk_namespace;
+	if (! include_use_current_namespace)
+		current_namespace = awk_namespace;
+	else
+		current_namespace = estrdup(current_namespace, strlen(current_namespace));
+
+	include_use_current_namespace = false;	// reset it
 	*srcfile_p = (void *) s;
 	return true;
 }
@@ -3001,7 +2991,6 @@ load_library(INSTRUCTION *file, void **srcfile_p)
 		return false;
 	}
 
-
 	if (strlen(src) == 0) {
 		if (do_lint)
 			lintwarn_ln(file->source_line, _("empty filename after @load"));
@@ -3022,7 +3011,7 @@ load_library(INSTRUCTION *file, void **srcfile_p)
 			return false;
 		}
 
-		load_ext(s->fullpath);
+		load_ext(s->src, s->fullpath);
 	}
 
 	*srcfile_p = (void *) s;
@@ -3579,6 +3568,7 @@ yylex(void)
 {
 	int c;
 	bool seen_e = false;		/* These are for numbers */
+	bool seen_p = false;
 	bool seen_point = false;
 	bool esc_seen;		/* for literal strings */
 	int mid;
@@ -3686,21 +3676,6 @@ collect_regexp:
 end_regexp:
 				yylval = GET_INSTRUCTION(Op_token);
 				yylval->lextok = estrdup(tokstart, tok - tokstart);
-				if (do_lint) {
-					int peek = nextc(true);
-
-					pushback();
-					if (peek == 'i' || peek == 's') {
-						if (source)
-							lintwarn(
-						_("%s: %d: tawk regex modifier `/.../%c' doesn't work in gawk"),
-								source, sourceline, peek);
-						else
-							lintwarn(
-						_("tawk regex modifier `/.../%c' doesn't work in gawk"),
-								peek);
-					}
-				}
 				if (collecting_typed_regexp) {
 					collecting_typed_regexp = false;
 					lasttok = TYPED_REGEXP;
@@ -4132,7 +4107,7 @@ retry:
 	case '8':
 	case '9':
 		/* It's a number */
-		for (;;) {
+		for (;; c = nextc(true)) {
 			bool gotnumber = false;
 
 			tokadd(c);
@@ -4155,11 +4130,22 @@ retry:
 				break;
 			case '.':
 				/* period ends exponent part of floating point number */
-				if (seen_point || seen_e) {
+				if (seen_point || seen_e || seen_p) {
 					gotnumber = true;
 					break;
 				}
 				seen_point = true;
+				break;
+			case 'p':
+			case 'P':
+				if (inhex) {
+					if (seen_p)
+						gotnumber = true;
+					else {
+						seen_p = true;
+						goto collect_exponent;
+					}
+				}
 				break;
 			case 'e':
 			case 'E':
@@ -4170,6 +4156,7 @@ retry:
 					break;
 				}
 				seen_e = true;
+			collect_exponent:
 				if ((c = nextc(true)) == '-' || c == '+') {
 					int c2 = nextc(true);
 
@@ -4179,11 +4166,11 @@ retry:
 					} else {
 						pushback();	/* non-digit after + or - */
 						pushback();	/* + or - */
-						pushback();	/* e or E */
+						pushback();	/* e or E or p or P */
 					}
 				} else if (! isdigit(c)) {
-					pushback();	/* character after e or E */
-					pushback();	/* e or E */
+					pushback();	/* character after e or E or p or P */
+					pushback();	/* e or E or p or P */
 				} else {
 					pushback();	/* digit */
 				}
@@ -4218,7 +4205,6 @@ retry:
 			}
 			if (gotnumber)
 				break;
-			c = nextc(true);
 		}
 		pushback();
 
@@ -4362,6 +4348,7 @@ retry:
 		int class = tokentab[mid].class;
 
 		switch (class) {
+		case LEX_NSINCLUDE:
 		case LEX_EVAL:
 		case LEX_INCLUDE:
 		case LEX_LOAD:
@@ -4425,11 +4412,15 @@ retry:
 			continue_allowed++;
 
 		switch (class) {
+		case LEX_NSINCLUDE:
+			include_use_current_namespace = true;
+			goto make_at_token;	// can't fall through
 		case LEX_NAMESPACE:
 			want_namespace = true;
 			// fall through
 		case LEX_INCLUDE:
 		case LEX_LOAD:
+	make_at_token:
 			want_source = true;
 			break;
 		case LEX_EVAL:
@@ -4720,6 +4711,14 @@ snode(INSTRUCTION *subn, INSTRUCTION *r)
 #endif /* SUPPLY_INTDIV */
 	} else if (r->builtin == do_match) {
 		static bool warned = false;
+		static bool param_warned = false;
+
+		ip = subn->nexti->lasti;
+		if (! param_warned
+		    && (ip->opcode == Op_match_rec || ip->opcode == Op_push_re)) {
+			param_warned = true;
+			warning_ln(subn->source_line, _("match: regexp constant as first argument is probably not what you want"));
+		}
 
 		arg = subn->nexti->lasti->nexti;	/* 2nd arg list */
 		(void) mk_rexp(arg);

@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 1986, 1988, 1989, 1991-2025 the Free Software Foundation, Inc.
+ * Copyright (C) 1986, 1988, 1989, 1991-2026 the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
  * AWK Programming Language.
@@ -52,7 +52,7 @@
 #endif /* LOCALEDIR */
 #endif
 
-#if !defined(__SUNPRO_C)
+#if !defined(__SUNPRO_C) && !defined(_MSC_VER)
 #if !defined(__STDC__) || __STDC__ < 1
 #error "gawk no longer supports non-C89 environments (no __STDC__ or __STDC__ < 1)"
 #endif
@@ -61,6 +61,9 @@
 #include <stdarg.h>
 #include <signal.h>
 #include <time.h>
+#if defined(HAVE_GETTIMEOFDAY)
+#include <sys/time.h>	// get the declaration
+#endif
 #include <errno.h>
 #if ! defined(errno)
 extern int errno;
@@ -74,6 +77,29 @@ extern int errno;
 /* We can handle multibyte strings.  */
 #include <wchar.h>
 #include <wctype.h>
+
+#if defined(__MINGW32__)
+
+/* Gawk functions: */
+extern size_t c32slen(const char32_t *);
+extern int c32scoll(const char32_t *, const char32_t *);
+
+#elif defined(HAVE_UCHAR_H) && defined(HAVE_MBRTOC32) && defined(HAVE_C32RTOMB)
+
+#include <uchar.h>
+#define c32slen(s) wcslen((wchar_t *) s)
+#define c32scoll(l, r)	wcscoll((wchar_t *) l, (wchar_t *) r)
+
+#else	/* POSIX without <uchar.h> */
+
+#define char32_t wchar_t
+#define mbrtoc32 mbrtowc
+#define c32rtomb wcrtomb
+#define c32slen(s) wcslen(s)
+#define c32scoll(l, r)	wcscoll(l, r)
+
+#endif	/* POSIX without <uchar.h> */
+
 #ifdef __CYGWIN__ /* Define helper function for large Unicode values */
 extern size_t wcitomb (char *s, int wc, mbstate_t *ps);
 #endif
@@ -123,8 +149,6 @@ typedef int off_t;
 # endif
 #endif	/* VMS */
 
-#include "protos.h"
-
 #ifdef HAVE_STRING_H
 #include <string.h>
 #ifdef NEED_MEMORY_H
@@ -156,6 +180,10 @@ typedef int off_t;
 #define fwrite	fwrite_unlocked
 #endif /* HAVE_FWRITE_UNLOCKED */
 
+#ifndef HAVE_TIMEGM
+extern time_t timegm(struct tm *tm);
+#endif
+
 #if defined(__MINGW32__)
 #include "nonposix.h"
 #endif /* defined(__MINGW32__) */
@@ -180,33 +208,38 @@ typedef int off_t;
 
 #include "regex.h"
 #include "dfa.h"
+#include "minrx.h"
 typedef struct Regexp {
 	struct re_pattern_buffer pat;
 	struct re_registers regs;
 	struct dfa *dfareg;
+	minrx_regex_t mre_pat;
+	minrx_regmatch_t *mre_regs;
 	bool has_meta;		/* re has meta chars so (probably) isn't simple string */
 	bool maybe_long;	/* re has meta chars that can match long text */
 } Regexp;
-#define	RESTART(rp,s)	(rp)->regs.start[0]
-#define	REEND(rp,s)	(rp)->regs.end[0]
-#define	SUBPATSTART(rp,s,n)	(rp)->regs.start[n]
-#define	SUBPATEND(rp,s,n)	(rp)->regs.end[n]
-#define	NUMSUBPATS(rp,s)	(rp)->regs.num_regs
+
+extern int re_restart(Regexp *rp, const char *s);
+extern int re_reend(Regexp *rp, const char *s);
+extern int re_subpatstart(Regexp *rp, const char *s, int n);
+extern int re_subpatend(Regexp *rp, const char *s, int n);
+extern int re_numsubpats(Regexp *rp, const char *s);
+
+#define	RESTART(rp,s)	re_restart(rp, s)
+#define	REEND(rp,s)	re_reend(rp, s)
+#define	SUBPATSTART(rp,s,n)	re_subpatstart(rp,s,n)
+#define	SUBPATEND(rp,s,n)	re_subpatend(rp,s,n)
+#define	NUMSUBPATS(rp,s)	re_numsubpats(rp,s)
 
 /* regexp matching flags: */
 #define RE_NO_FLAGS	0	/* empty flags */
 #define RE_NEED_START	1	/* need to know start/end of match */
 #define RE_NO_BOL	2	/* not allowed to match ^ in regexp */
+#define RE_NEED_SUB	4	/* need submatch start/end info */
 
 #include "gawkapi.h"
 
 #include "floatmagic.h"
-
-/* Stuff for losing systems. */
-#if !defined(HAVE_STRTOD)
-extern double gawk_strtod();
-#define strtod gawk_strtod
-#endif
 
 #if __GNUC__ < 2 || (__GNUC__ == 2 && __GNUC_MINOR__ < 7)
 # define __attribute__(arg)
@@ -229,6 +262,12 @@ extern double gawk_strtod();
 /* ------------------ Constants, Structures, Typedefs  ------------------ */
 
 #define AWKNUM	double
+
+/* On z/OS, the xlc compiler doesn't yield consistent enum sizes
+   unless specifically requested.  */
+#ifdef __MVS__
+#pragma enum(int)
+#endif
 
 enum defrule { BEGIN = 1, Rule, END, BEGINFILE, ENDFILE,
 	MAXRULE /* sentinel, not legal */ };
@@ -383,7 +422,7 @@ typedef struct exp_node {
 			int idx;
 			union {	// this union is for convenience of space
 				// reuse; the elements aren't otherwise related
-				wchar_t *wsp;
+				char32_t *wsp;
 				char *vn;
 			} z;
 			size_t wslen;
@@ -966,6 +1005,7 @@ typedef struct iobuf {
 				   to regrow/refill */
 	bool valid;
 	int errcode;
+	bool can_timeout;	/* true if I/O can timeout */
 
 	enum iobuf_flags {
 		IOP_IS_TTY	= 1,
@@ -1028,6 +1068,7 @@ typedef struct srcfile {
 		SRC_STDIN,
 		SRC_FILE,
 		SRC_INC,
+		SRC_NSINC,
 		SRC_EXTLIB
 	} stype;
 	char *src;	/* name on command line or include statement */
@@ -1147,6 +1188,8 @@ extern NODE **fields_arr;
 extern int sourceline;
 extern char *source;
 extern int errcount;
+extern const char *version_string;
+extern const char *persist_file;
 extern int (*interpret)(INSTRUCTION *);	/* interpreter routine */
 extern NODE *(*make_number)(double);	/* double instead of AWKNUM on purpose */
 extern NODE *(*str2number)(NODE *);
@@ -1165,6 +1208,7 @@ extern struct block_header nextfree[BLOCK_MAX];
 extern bool field0_valid;
 
 extern bool do_itrace;	/* separate so can poke from a debugger */
+extern bool use_gnu_matchers;	/* Use gnu matchers, not minrx */
 
 extern SRCFILE *srcfiles; /* source files */
 
@@ -1533,6 +1577,7 @@ extern NODE *do_dcngettext(int nargs);
 extern NODE *do_bindtextdomain(int nargs);
 extern NODE *do_intdiv(int nargs);
 extern NODE *do_typeof(int nargs);
+extern NODE *do_dump_node(int nargs);
 extern int strncasecmpmbs(const unsigned char *,
 			  const unsigned char *, size_t);
 extern int sanitize_exit_status(int status);
@@ -1580,7 +1625,8 @@ extern void elem_new_reset(NODE *n);
 extern NODE *elem_new_to_scalar(NODE *n);
 /* ext.c */
 extern NODE *do_ext(int nargs);
-void load_ext(const char *lib_name);	/* temporary */
+void load_ext(const char *name, const char *lib_name);
+extern void init_extension_list(void);
 extern void close_extensions(void);
 extern bool is_valid_identifier(const char *name);
 #ifdef DYNAMIC
@@ -1590,6 +1636,7 @@ extern NODE *get_actual_argument(NODE *, int, bool);
 #define get_scalar_argument(n, i)  get_actual_argument((n), (i), false)
 #define get_array_argument(n, i)   get_actual_argument((n), (i), true)
 #endif
+extern struct extension *extension_list;
 /* field.c */
 extern void init_fields(void);
 extern void init_csv_fields(void);
@@ -1770,10 +1817,10 @@ extern enum escape_results parse_escape(const char **string_ptr, const char **es
 extern NODE *str2wstr(NODE *n, size_t **ptr);
 extern NODE *wstr2str(NODE *n);
 #define force_wstring(n)	str2wstr(n, NULL)
-extern const wchar_t *wstrstr(const wchar_t *haystack, size_t hs_len,
-		const wchar_t *needle, size_t needle_len);
-extern const wchar_t *wcasestrstr(const wchar_t *haystack, size_t hs_len,
-		const wchar_t *needle, size_t needle_len);
+extern const char32_t *wstrstr(const char32_t *haystack, size_t hs_len,
+		const char32_t *needle, size_t needle_len);
+extern const char32_t *wcasestrstr(const char32_t *haystack, size_t hs_len,
+		const char32_t *needle, size_t needle_len);
 extern void r_free_wstr(NODE *n);
 #define free_wstr(n)	do { if ((n)->flags & WSTRCUR) r_free_wstr(n); } while(0)
 extern wint_t btowc_cache[];
@@ -1784,7 +1831,7 @@ extern bool out_of_range(NODE *n);
 extern char *format_nan_inf(NODE *n, char format);
 extern bool is_ieee_magic_val(const char *val);
 /* re.c */
-extern Regexp *make_regexp(const char *s, size_t len, bool ignorecase, bool dfa, bool canfatal);
+extern Regexp *make_regexp(char *s, size_t len, bool ignorecase, bool dfa, bool canfatal);
 extern int research(Regexp *rp, char *str, int start, size_t len, int flags);
 extern void refree(Regexp *rp);
 extern void reg_error(const char *s);
@@ -2060,6 +2107,10 @@ force_number(NODE *n)
 static inline NODE *
 fixtype(NODE *n)
 {
+	int flags = STRING|STRCUR|NUMBER|NUMCUR;
+	if (n->type == Node_var && (n->flags & flags) == flags)
+		n = n->var_value;	// converted from Node_elem_new
+
 	if (n->type != Node_val)
 		cant_happen("%s: expected Node_val: got %s",
 				__func__, nodetype2str(n->type));
@@ -2101,8 +2152,8 @@ emalloc_real(size_t count, const char *where, const char *var, const char *file,
 
 	ret = (void *) malloc(count);
 	if (ret == NULL)
-		fatal(_("%s:%d:%s: %s: cannot allocate %ld bytes of memory: %s"),
-			file, line, where, var, (long) count, strerror(errno));
+		fatal(_("%s:%d:%s: %s: cannot allocate %zu bytes of memory: %s"),
+			file, line, where, var, count, strerror(errno));
 
 	return ret;
 }
@@ -2119,8 +2170,8 @@ ezalloc_real(size_t count, const char *where, const char *var, const char *file,
 
 	ret = (void *) calloc(1, count);
 	if (ret == NULL)
-		fatal(_("%s:%d:%s: %s: cannot allocate %ld bytes of memory: %s"),
-			file, line, where, var, (long) count, strerror(errno));
+		fatal(_("%s:%d:%s: %s: cannot allocate %zu bytes of memory: %s"),
+			file, line, where, var, count, strerror(errno));
 
 	return ret;
 }
@@ -2137,8 +2188,8 @@ erealloc_real(void *ptr, size_t count, const char *where, const char *var, const
 
 	ret = (void *) realloc(ptr, count);
 	if (ret == NULL)
-		fatal(_("%s:%d:%s: %s: cannot reallocate %ld bytes of memory: %s"),
-			file, line, where, var, (long) count, strerror(errno));
+		fatal(_("%s:%d:%s: %s: cannot reallocate %zu bytes of memory: %s"),
+			file, line, where, var, count, strerror(errno));
 
 	return ret;
 }

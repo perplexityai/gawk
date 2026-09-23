@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 2004, 2010-2013, 2016-2025 the Free Software Foundation, Inc.
+ * Copyright (C) 2004, 2010-2013, 2016-2026 the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
  * AWK Programming Language.
@@ -355,7 +355,8 @@ if (--val) \
 #define CHECK_PROG_RUNNING() \
 	do { \
 		if (! prog_running) { \
-			d_error(_("program not running")); \
+			d_error(_("%s:%d:%s: program not running"), \
+				__FILE__, __LINE__, __func__); \
 			return false; \
 		} \
 	} while (false)
@@ -507,7 +508,7 @@ source_find(char *src)
 		return cur_srcfile;
 
 	for (s = srcfiles->next; s != srcfiles; s = s->next) {
-		if ((s->stype == SRC_FILE || s->stype == SRC_INC)
+		if ((s->stype == SRC_FILE || s->stype == SRC_INC || s->stype == SRC_NSINC)
 				&& strcmp(s->src, src) == 0)
 			return s;
 	}
@@ -515,7 +516,7 @@ source_find(char *src)
 	path = find_source(src, & sbuf, & errno_val, false);
 	if (path != NULL) {
 		for (s = srcfiles->next; s != srcfiles; s = s->next) {
-			if ((s->stype == SRC_FILE || s->stype == SRC_INC)
+			if ((s->stype == SRC_FILE || s->stype == SRC_INC || s->stype == SRC_NSINC)
 			    		&& files_are_same(path, s)) {
 				efree(path);
 				return s;
@@ -760,7 +761,7 @@ do_info(CMDARG *arg, int cmd ATTRIBUTE_UNUSED)
 		SRCFILE *s;
 		for (s = srcfiles->next; s != srcfiles; s = s->next) {
 			fprintf(out_fp, _("Source file (lines): %s (%d)\n"),
-					(s->stype == SRC_FILE || s->stype == SRC_INC) ? s->src
+					(s->stype == SRC_FILE || s->stype == SRC_INC || s->stype == SRC_NSINC) ? s->src
 			 		                                      : "cmd. line",
 					s->srclines);
 		}
@@ -2851,7 +2852,8 @@ debug_prog(INSTRUCTION *pc)
 	for (cur_srcfile = srcfiles->prev; cur_srcfile != srcfiles;
 			cur_srcfile = cur_srcfile->prev) {
 		if (cur_srcfile->stype == SRC_FILE
-			|| cur_srcfile->stype == SRC_INC)
+			|| cur_srcfile->stype == SRC_INC
+			|| cur_srcfile->stype == SRC_NSINC)
 			break;
 	}
 
@@ -4506,8 +4508,6 @@ serialize_list(int type)
 	int bl;
 	BREAKPOINT *b = NULL;
 	struct list_item *wd = NULL;
-	HIST_ENTRY **hist_list = NULL;
-	int hist_index = 0;
 	struct dbg_option *opt = NULL;
 	struct commands_item *commands = NULL, *c;
 	int cnum = 0;
@@ -4515,6 +4515,8 @@ serialize_list(int type)
 	void *ptr, *end_ptr;
 #if defined(HAVE_LIBREADLINE) && defined(HAVE_HISTORY_LIST)
 	HIST_ENTRY *h = NULL;
+	HIST_ENTRY **hist_list = NULL;
+	int hist_index = 0;
 #endif
 
 	switch (type) {
@@ -4530,6 +4532,7 @@ serialize_list(int type)
 		end_ptr = (void *) &display_list;
 		ptr = (void *) display_list.prev;
 		break;
+#if defined(HAVE_LIBREADLINE) && defined(HAVE_HISTORY_LIST)
 	case HISTORY:
 		hist_list = history_list();
 		if (hist_list == NULL) /* empty history list */
@@ -4537,6 +4540,7 @@ serialize_list(int type)
 		end_ptr = NULL;
 		ptr = (void *) hist_list[0];
 		break;
+#endif
 	case OPTION:
 	{
 		int n;
@@ -4721,9 +4725,11 @@ enlarge_buffer:
 		case DISPLAY:
 			ptr = (void *) wd->prev;
 			break;
+#if defined(HAVE_LIBREADLINE) && defined(HAVE_HISTORY_LIST)
 		case HISTORY:
 			ptr = (void *) hist_list[++hist_index];
 			break;
+#endif
 		case OPTION:
 			ptr = (void *) (++opt);
 			break;

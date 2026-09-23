@@ -1,3 +1,305 @@
+2026-02-22         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* 5.4.0: Release tar ball made.
+
+2026-02-22         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Persistent Memory): Update the example version message.
+
+2026-02-15         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Persistent Memory): Add FreeBSD 12-15 and MidnightBSD
+	3 and 4 to the list.
+	(Feature History): Ditto.
+	(Manual History): Remove an obsolete index entry.
+
+2026-02-12         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Persistent Memory): Add NetBSD 11 to the list.
+	Update copyright year.
+	* Makefile.am, gawk.1: Update copyright year.
+
+2026-02-11         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* pm-gawk.texi: Change http to https in the PMA URL.
+	* gawk.texi: Rationalize the VMS text some more and small
+	cleanup in the porting section. Fix a spelling error.
+	* wordlist: Updated.
+
+2026-02-10         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Minor Texinfo usage fixes and minor style changes.
+	* awkcard.in, doc/gawk.1, doc/gawk.texi, doc/gawkworkflow.texi:
+	Updated in preparation for release.
+	* texinfo.tex: Updated from GNULIB.
+	* wordlist, wordlist3, wordlist4, wordlist7: Updated after
+	spell checking.
+
+2026-02-10         Triallax              <triallax@tutanota.com>
+
+	* gawk.texi (Other Versions): Change the name and URL of phos
+	to dgawk.
+
+2026-02-04         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Persistent Memory): Add FreeBSD back to the
+	the list of supported systems.
+
+2026-02-03         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Persistent Memory): Add NetBSD back to the
+	the list of supported systems.
+
+2026-02-02         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Round Function): Add link to Jason Kwan's version
+	of round().
+
+2026-01-31         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Persistent Memory): Remove NetBSD and FreeBSD from
+	the list of supported systems. PMA doesn't work on them.
+
+2026-02-03         John E. Malmberg      <wb8tyw@qsl.net>
+
+	* ChangLog: Minor spelling fixes.
+	* gawk.texi: Updated OpenVMS information and minor spelling fixes.
+
+2026-01-27         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Bug address): Note that neither ad hominem attacks,
+	nor discussion of proprietary software, are appropriate for the
+	gawk lists.
+
+2026-01-23         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Other Versions): Add an additional opening aphorism
+	and fix a typo.
+
+2026-01-22         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Other Versions): Add Rust versions. Reorganize the
+	list by language the version is written in. Comment out the
+	QuikTrim version since the websites have been unavailable
+	for a year.
+
+2026-01-09         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Some small fixes.
+
+2026-01-05         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawkworkflow.texi: Fix references to gawktexi.in. Thanks to
+	Hermann Peifer for the report.
+
+2026-01-04         Eli Zaretskii  <eliz@gnu.org>
+
+	* gawk.texi (Feature History): Mention Windows support for UTF-8.
+	(PC Using): Give details of same.
+
+2025-12-29         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Fix a typo. Clarify the explanations of hexadecimal
+	floating point data.
+
+2025-12-27         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Nondecimal Data): Document hexadecimal floating
+	point constants.
+
+2025-12-24         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Additional Configuration Options): Add text for
+	--enable-builtin-intdiv0 and --enable-O3.
+
+2025-12-23         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Fix up some tab characters to be spaces and vice versa.
+	Thanks to Antonio Colombo.
+
+2025-12-21         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Shortest match program): Fix the text of the program
+	to use strongly typed regexps.  Thanks to Antonio Colombo
+	for reporting the problem.
+
+2025-12-18         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Fix some typos. Thanks to Antonio Colombo.
+
+2025-12-12         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Bytes vs. Characters): Note that Klingon and
+	Elvish were not accepted for Unicode.
+	(Building the Documentation): Info files are no longer
+	kept in Git.
+
+	Removed info files from the Git repo.
+
+2025-12-09         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Choosing Matchers): Update the version info.
+	(Feature History): Add a note about MinRX.
+
+2025-11-16         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (TCP/IP Networking): Note that support for
+	UDP is obsolete and will be removed in gawk 6.0.
+	(Feature History): Ditto.
+	* awkcard.in: Ditto.
+	* gawk.1: Ditto.
+
+2025-11-03         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Typo fixes. Thanks to Antonio Colombo.
+
+2025-10-31         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (UPDATE-MONTH): Update.
+	(Options): Remove note that -n may one day disappear.
+	(Nondecimal Data): Add text about hex floating point.
+	And some additional edits.
+	(Persistent Memory): Add NetBSD, sort the list of supported
+	platforms.
+	(POSIX Floating Point Problems): Remove the note that the
+	sign on NaN values can vary. That was fixed a while back.
+	(Feature History): Bring list for the current release up to date.
+
+2025-10-10         G. Branden Robinson <g.branden.robinson@gmail.com>
+
+	* gawk.1: Clarify a comment.
+
+	The `lq` and `rq` strings are not a groffism, but originate in
+	4BSD (1980).  They entered Unix System V with SVR4 (1988 or 1989).
+	mandoc supports them too.  Plan 9 troff is the only implementation
+	I know of that doesn't.
+
+2025-10-08         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.1: Add more verbiage in the README FIRST section.
+
+2025-10-06         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.1: For typeof(), removed "undefined". It's "untyped".
+	Thanks again to Petr Slansky <slansky@gmail.com>.
+	* gawk.texi (Requesting Values): Change "undefined" to "untyped".
+
+2025-10-05         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (String Functions): Clarify that length() turns an
+	untyped variable into a scalar for compatibility with Unix awk.
+	(Undocumented): Small update.
+	* gawk.1: For typeof(), add that "untyped" can also be returned.
+	Thanks to Petr Slansky <slansky@gmail.com> for pointing this out.
+
+2025-09-10         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Further simplify definition of macros for
+	dark corner and page.
+
+2025-09-10         Antonio Giovanni Colombo   <azc100@gmail.com>
+
+	* gawk.texi: Replace CHAPTER, SECTION, SUBSECTION and COMMONEXT
+	macros with their values, now that they are all the same.
+
+2025-09-08         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Add some additional glossary and index links
+	for definitions of "d.c." and "c.e." abbreviations. Thanks to
+	Brian Inglis <Brian.Inglis@SystematicSW.ab.ca> for the
+	discussion.
+
+2025-08-21         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Other Versions): Add more info for embeddable
+	awk interpreter by neacsum.
+
+2025-08-01         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* texinfo.tex: Updated from GNULIB.
+
+2025-07-28         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (I/O Functions): Update doc on system().
+
+2025-07-21         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Other Versions): Add entry for `phos', an awk
+	written in Zig.
+
+2025-07-14         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (String Functions): Note that length(array) is now part
+	of POSIX.
+
+2025-07-10         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Extension Sample Ord): Add additional info about
+	ord() return value for invalid strings.
+
+2022-08-02  Eli Zaretskii  <eliz@gnu.org>
+
+	* gawk.texi (PC Compiling): Add note about __USE_MINGW_ANSI_STDIO.
+
+2025-06-29         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Extension Sample Ord): Note that the extension
+	can now handle more than just eight-bit character sets.
+
+2025-06-03         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.1: Remove note that persistent memory and dynamic extensions
+	cannot be used together.
+	* gawk.texi (Persistent Memory): Document new behavior w.r.t.
+	dynamic functions and version checking.
+	* pm-gawk.1: Ditto.
+
+2025-05-22         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.1: Note that persistent memory and dynamic extensions cannot
+	be used together.
+	* gawk.texi (Persistent Memory): Ditto.
+	* pm-gawk.1: Ditto.
+
+	Unrelated:
+
+	* gawk.texi (Break Statement): Tweak a bit to be extra clear.
+
+	Unrelated:
+
+	* gawk.texi (Array Functions): Indicate that index for new element
+	should be a string but that gawk will convert it.
+
+2025-05-19         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Add more index entries for Andrew Schorr. Thanks
+	to Antonio Colombo for the motivation.
+
+2025-05-18         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: More doc and explanation in ftrans.awk
+	and zerofile.awk library programs.
+
+2025-05-16         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Input Parsers): Revert change in what field
+	to look at. st_mode is fine, since it also has the file type
+	info in it. Added an explanatory footnote.
+
+2025-05-12         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: For zerofile.awk and anagram.awk, update comments.
+	For ALL programs, add a blurb in the extracted file pointing
+	people to the manual.  Issue reported by "Stan Marsh" (sic)
+	<gazelle@xmission.com>.
+
+2025-04-28         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Input Parsers): Change suggestion for checking that
+	a struct stat is empty to checking st_ctime instead of st_mode,
+	since a mode can actually be zero. Pointed out by
+	"Stan Marsh" (sic) <gazelle@xmission.com>.
+
 2025-04-02         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* 5.3.2: Release tar made.
@@ -13,9 +315,13 @@
 	* gawk.texi (AWKPATH Variable): Path searching and appending .awk
 	are always done, even in compatibility mode.
 
+2025-03-24         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Add shortest-match.awk demo program and prose.
+
 2025-03-21  Paul Eggert  <eggert@cs.ucla.edu>
 
-	* gawk.1: Don’t use \w|...| as bleeding-edge groff complains.
+	* gawk.1: Don't use \w|...| as bleeding-edge groff complains.
 	Instead, when defining the lq and rq strings, copy what
 	bleeding-edge grep does, as this should be a better match for the
 	various groff and traditional troff versions out there.
@@ -24,6 +330,12 @@
 
 	* gawk.texi (Bracket Expressions): Fix the text. A byte can only
 	hold values from 0 to 255, not 256. Ooops.
+
+	* gawk.texi: Continue documenting shortest match operators.
+
+2025-03-20         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Start documenting shortest match operators.
 
 2025-03-20         Thérèse Godefroy	 <godef.th@free.fr>
 
@@ -108,7 +420,7 @@
 	uses ASLR, it can be worked around with setarch -R. Thanks
 	to Terence Kelly for the info.
 
-	The following changes motivicated by Alexander Lasky
+	The following changes motivated by Alexander Lasky
 	<ALEXANDER.LASKY@sydneywater.com.au>.
 
 	(Nonconstant Fields): Note that string expressions that evaluate
@@ -143,6 +455,16 @@
 	* gawk.texi (Bracket Expressions): Add some clarifications
 	about backslash inside [...]. Thanks to Ed Morton
 	for the motivation.
+
+2024-10-29         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi: Typo fix. Thanks to Antonio Colombo.
+	* wordlist: Updated.
+
+2024-10-24         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Bitwise Functions): Document that lshift and rshift
+	now return zero for shifting by too many bits.
 
 2024-10-20         Arnold D. Robbins     <arnold@skeeve.com>
 
@@ -213,9 +535,18 @@
 
 2024-08-12         Arnold D. Robbins     <arnold@skeeve.com>
 
+	* gawk.texi: Improve indexing for @nsinclude. Describe it
+	in the feature history.
+
+2024-08-12         Arnold D. Robbins     <arnold@skeeve.com>
+
 	* gawk.texi: Improve indexing for @include/@load/@namespace
 	and use "directive" consistently to describe them. Thanks to
 	Antonio Colombo for pointing out the need.
+
+2024-08-06         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi, gawk.1, awkcard.in: Document @nsinclude.
 
 2024-08-05         Arnold D. Robbins     <arnold@skeeve.com>
 
@@ -296,6 +627,11 @@
 
 	* gawk.1: Mention the help-gawk list.
 
+2024-04-02         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* gawk.texi (Choosing Matchers): New section on MinRX vs.
+	the GNU matchers.
+
 2024-03-03         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* gawk.texi (Extension Sample Inplace): Document that it
@@ -307,10 +643,28 @@
 	* gawk.texi: Fix a typo.
 	* wordlist, wordlist3: Updated.
 
+2024-02-15         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* Makefile.am (spellnotes): Give notes.texi its own file.
+	* notes.texi: Fix update month. Thanks, Antonio.
+	* gawk.texi: Spelling fix.
+	* wordlist: Updated.
+	* wordlist3: Updated.
+	* wordlist7: New file.
+
+2024-02-14         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* notes.texi: Lots of edits and general formatting improvements.
+
 2024-02-12         Tim Rice              <trice@posteo.net>
 
 	* gawk.texi (Extension Sample Inplace): Add a note that
 	symbolic and hard links are replaced with a new file.
+
+2024-01-29         Antonio Giovanni Colombo   <azc100@gmail.com>
+
+	* notes.texi: Added.
+	* Makefile.am: Updated.
 
 2024-01-28         Arnold D. Robbins     <arnold@skeeve.com>
 
@@ -388,7 +742,7 @@
 
 2023-10-28         Arnold D. Robbins     <arnold@skeeve.com>
 
-	* gawk.texi (Other Versions): Note the existance of
+	* gawk.texi (Other Versions): Note the existence of
 	the new edition of BWK's book and of https://awk.dev.
 
 2023-10-22         Arnold D. Robbins     <arnold@skeeve.com>
@@ -485,9 +839,9 @@
 2023-06-02         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* gawk.1: Remove last use of \c and fix a typo reported by
-	Bjarni Ingi Gislasson.
+	Bjarni Ingi Gislason.
 	* gawkbug.1: Fix up formatting of `--'. Also reported by
-	Bjarni Ingi Gislasson.
+	Bjarni Ingi Gislason.
 	* gawktexi.in (Extension Sample Readdir): Added more info
 	to sync with the readdir.3am man page.
 
@@ -571,7 +925,7 @@
 
 	* gawktexi.in (Dynamic Typing): Small formatting fix.
 	Add an index entry.
-	* gawktexi.in (Comma Separated Fields): Additonal small
+	* gawktexi.in (Comma Separated Fields): Additional small
 	formatting changes.
 
 2023-03-29         Arnold D. Robbins     <arnold@skeeve.com>
@@ -599,7 +953,7 @@
 2023-03-23         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* gawktexi.in: Considerable work syncing the doc on CSV parsing
-	with changes in the code. Still stuff to do, maked with FIXMEs.
+	with changes in the code. Still stuff to do, marked with FIXMEs.
 	* wordlist, wordlist3: Updated.
 
 2023-03-19         Arnold D. Robbins     <arnold@skeeve.com>
@@ -887,7 +1241,7 @@
 	Semi-related:
 
 	* gawktexi.in (Persistent Memory): Add references to and info about
-	the new "Perstistent Memory gawk User Manual" from Terence Kelly.
+	the new "Persistent Memory gawk User Manual" from Terence Kelly.
 	(Distribution contents): Updated and corrected.
 	* pm-gawk.texi: New file.
 	* Makefile.am: Add appropriate stuff to build and install
@@ -945,7 +1299,7 @@
 
 	* gawktexi.in (Library Functions): Remove nextfile from the list
 	of gawk extensions. It's now standard
-	* Persistent Memory: Documnent that PMA and -M don't mix.
+	* Persistent Memory: Document that PMA and -M don't mix.
 
 2022-07-26         Arnold D. Robbins     <arnold@skeeve.com>
 
@@ -956,7 +1310,7 @@
 2022-07-19         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* gawktexi.in (Persistent Memory): Document the PMA_VERBOSITY
-	environment variable. Eveywhere: do thorough indexing of all
+	environment variable. Everywhere: do thorough indexing of all
 	environment variables.
 
 2022-07-14         Arnold D. Robbins     <arnold@skeeve.com>
@@ -1480,7 +1834,7 @@
 
 	* gawkinet.texi: Lots of cleanup edits. Bump the minor part
 	of the edition.
-	* gawktexi.in: New section on extension philosphy.
+	* gawktexi.in: New section on extension philosophy.
 
 2020-11-28         Arnold D. Robbins     <arnold@skeeve.com>
 
@@ -1506,7 +1860,7 @@
 
 2020-11-09         Arnold D. Robbins     <arnold@skeeve.com>
 
-	* gawktexi.in: Samll improvement in strange numbers section.
+	* gawktexi.in: Small improvement in strange numbers section.
 
 2020-11-04         Arnold D. Robbins     <arnold@skeeve.com>
 
@@ -1558,7 +1912,7 @@
 
 2020-10-05         Arnold D. Robbins     <arnold@skeeve.com>
 
-	* gawktexi.in: Minor edit related to compatiblity mode and
+	* gawktexi.in: Minor edit related to compatibility mode and
 	unknown options. Thanks to Arkadiusz Drabczyk <arkadiusz@drabczyk.org>
 	for raising the issue.
 
@@ -1809,7 +2163,7 @@
 
 2020-01-23         Arnold D. Robbins     <arnold@skeeve.com>
 
-	* gawktexi.in: Document arry sorting by value for FUNCTAB.
+	* gawktexi.in: Document array sorting by value for FUNCTAB.
 	Document that SYMTAB and FUNCTAB cannot be used with
 	asort() or asorti().
 

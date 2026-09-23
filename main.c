@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 1986, 1988, 1989, 1991-2025,
+ * Copyright (C) 1986, 1988, 1989, 1991-2026,
  * the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
@@ -25,7 +25,7 @@
  */
 
 /* FIX THIS BEFORE EVERY RELEASE: */
-#define UPDATE_YEAR	2025
+#define UPDATE_YEAR	2026
 
 #include "awk.h"
 #include "getopt.h"
@@ -55,7 +55,9 @@ static void init_fds(void);
 static void init_groupset(void);
 static void save_argv(int, char **);
 static const char *platform_name();
+#ifdef USE_PERSISTENT_MALLOC
 static void check_pma_security(const char *pma_file);
+#endif /* USE_PERSISTENT_MALLOC */
 
 /* These nodes store all the special variables AWK uses */
 NODE *ARGC_node, *ARGIND_node, *ARGV_node, *BINMODE_node, *CONVFMT_node;
@@ -133,6 +135,7 @@ static void set_locale_stuff(void);
 static bool stopped_early = false;
 
 bool using_persistent_malloc = false;
+const char *persist_file;
 enum do_flag_values do_flags = DO_FLAG_NONE;
 bool do_itrace = false;			/* provide simple instruction trace */
 bool do_optimize = true;		/* apply default optimizations */
@@ -144,6 +147,8 @@ static const char *locale_dir = LOCALEDIR;	/* default locale dir */
 const char *get_pma_version(void);
 #endif
 static bool enable_pma(char **argv);
+
+bool use_gnu_matchers = false;	/* Use gnu matchers, not minrx */
 
 int use_lc_numeric = false;	/* obey locale for decimal point */
 
@@ -289,6 +294,9 @@ main(int argc, char **argv)
 
 	parse_args(argc, argv);
 
+	if (getenv("GAWK_GNU_MATCHERS") != NULL)
+		use_gnu_matchers = true;
+
 #if defined(LOCALEDEBUG)
 	if (locale != initial_locale)
 		set_locale_stuff();
@@ -300,6 +308,10 @@ main(int argc, char **argv)
 	 * this value once makes a speed difference.
 	 */
 	gawk_mb_cur_max = MB_CUR_MAX;
+#ifdef __MINGW32__
+	if (mingw_using_utf8(UTF8_SET))
+		gawk_mb_cur_max = 4;
+#endif
 
 	/* init the cache for checking bytes if they're characters */
 	init_btowc_cache();
@@ -341,6 +353,9 @@ main(int argc, char **argv)
 			gawk_mb_cur_max = 1;	/* hands off my data! */
 #if defined(LC_ALL)
 			setlocale(LC_ALL, "C");
+#endif
+#ifdef __MINGW32__
+			mingw_using_utf8(UTF8_RESET);
 #endif
 		}
 	}
@@ -433,8 +448,8 @@ main(int argc, char **argv)
 	/* load extension libs */
 	for (s = srcfiles->next; s != srcfiles; s = s->next) {
 		if (s->stype == SRC_EXTLIB)
-			load_ext(s->fullpath);
-		else if (s->stype != SRC_INC)
+			load_ext(s->src, s->fullpath);
+		else if (s->stype != SRC_INC && s->stype != SRC_NSINC)
 			have_srcfile = true;
 	}
 
@@ -852,7 +867,8 @@ init_vars()
 	NODE *n;
 
 	for (vp = varinit; vp->name != NULL; vp++) {
-		if ((vp->flags & NO_INSTALL) != 0)
+		if (((vp->flags & NO_INSTALL) != 0) ||
+		    (do_traditional && ((vp->flags & NON_STANDARD) != 0)))
 			continue;
 		n = *(vp->spec) = install_symbol(estrdup(vp->name, strlen(vp->name)), Node_var);
 		if (vp->strval != NULL)
@@ -1019,8 +1035,8 @@ load_procinfo()
 	update_PROCINFO_str("mpfr_version", name);
 	sprintf(name, "GNU MP %s", gmp_version);
 	update_PROCINFO_str("gmp_version", name);
-	update_PROCINFO_num("prec_max", MPFR_PREC_MAX);
-	update_PROCINFO_num("prec_min", MPFR_PREC_MIN);
+	update_PROCINFO_num("prec_max", (AWKNUM) MPFR_PREC_MAX);
+	update_PROCINFO_num("prec_min", (AWKNUM) MPFR_PREC_MIN);
 #endif
 
 #ifdef DYNAMIC
@@ -1095,7 +1111,7 @@ is_std_var(const char *var)
 
 	for (vp = varinit; vp->name != NULL; vp++) {
 		if (strcmp(vp->name, var) == 0) {
-			if ((do_traditional || do_posix) && (vp->flags & NON_STANDARD) != 0)
+			if (do_traditional && (vp->flags & NON_STANDARD) != 0)
 				return false;
 
 			return true;
@@ -1392,7 +1408,7 @@ init_fds()
 #endif
 			newfd = devopen("/dev/null", opposite_mode[fd]);
 			/* turn off some compiler warnings "set but not used" */
-			newfd += 0;
+			newfd = newfd + 0;
 #ifdef MAKE_A_HEROIC_EFFORT
 			if (do_lint && newfd < 0)
 				lintwarn(_("could not pre-open /dev/null for fd %d"), fd);
@@ -1532,7 +1548,8 @@ parse_args(int argc, char **argv)
 	/*
 	 * The + on the front tells GNU getopt not to rearrange argv.
 	 */
-	const char *optlist = "+F:f:v:W;bcCd::D::e:E:ghi:kIl:L::nNo::Op::MPrSstVYZ:";
+	// FIXME: 'G' is temporary (and undocumented!)
+	const char *optlist = "+F:f:v:W;bcCd::D::e:E:ghi:kIl:L::nNo::Op::MPrSstVYZ:G";
 	int old_optind;
 	int c;
 	char *scan;
@@ -1616,6 +1633,10 @@ parse_args(int argc, char **argv)
 
 		case 'g':
 			do_flags |= DO_INTL;
+			break;
+
+		case 'G':	// FIXME: command line option is temporary
+			use_gnu_matchers = true;
 			break;
 
 		case 'h':
@@ -1843,6 +1864,11 @@ set_locale_stuff(void)
 	/* These must be done after calling setlocale */
 	(void) bindtextdomain(PACKAGE, locale_dir);
 	(void) textdomain(PACKAGE);
+
+#ifdef __MINGW32__
+	if (mingw_using_utf8(UTF8_SET))
+		gawk_mb_cur_max = 4;
+#endif
 }
 
 /* platform_name --- return the platform name */
@@ -1873,12 +1899,12 @@ set_current_namespace(const char *new_namespace)
 	current_namespace = new_namespace;
 }
 
+#ifdef USE_PERSISTENT_MALLOC
 /* check_pma_security --- make some minimal security checks */
 
 static void
 check_pma_security(const char *pma_file)
 {
-#ifdef USE_PERSISTENT_MALLOC
 	struct stat sbuf;
 	int euid = geteuid();
 
@@ -1898,22 +1924,21 @@ check_pma_security(const char *pma_file)
 		fprintf(stderr, _("%s: warning: %s is not owned by euid %d.\n"),
 				myname, pma_file, euid);
 	}
-#endif /* USE_PERSISTENT_MALLOC */
 }
+#endif /* USE_PERSISTENT_MALLOC */
 
 /* enable_pma --- do the PMA flow, handle ASLR on Linux */
 
 static bool
 enable_pma(char **argv)
 {
-	const char *persist_file = getenv("GAWK_PERSIST_FILE");	/* backing file for PMA */
+	persist_file = getenv("GAWK_PERSIST_FILE");	/* backing file for PMA */
 
 #ifndef USE_PERSISTENT_MALLOC
-	if (persist_file != NULL) {
+	if (persist_file != NULL)
 		warning(_("persistent memory is not supported"));
-		return false;
-	}
-	return true;	// silence compiler warnings
+
+	return false;
 #else
 	os_disable_aslr(persist_file, argv);
 

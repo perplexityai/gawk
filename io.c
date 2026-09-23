@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 1986, 1988, 1989, 1991-2025,
+ * Copyright (C) 1986, 1988, 1989, 1991-2026,
  * the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
@@ -259,6 +259,7 @@ static bool find_output_wrapper(awk_output_buf_t *outbuf);
 static void init_output_wrapper(awk_output_buf_t *outbuf);
 static bool find_two_way_processor(const char *name, struct redirect *rp);
 static bool avoid_flush(const char *name);
+static int wait_any_block_signals(int interesting);
 
 static RECVALUE rs1scan(IOBUF *iop, struct recmatch *recm, SCANSTATE *state);
 static RECVALUE rsnullscan(IOBUF *iop, struct recmatch *recm, SCANSTATE *state);
@@ -492,8 +493,7 @@ nextfile(IOBUF **curfile, bool skipping)
 				fd = devopen(fname, binmode("r"));
 			}
 			errcode = errno;
-			if (! do_traditional)
-				update_ERRNO_int(errno);
+			update_ERRNO_int(errno);
 			iop = iop_alloc(fd, fname, errcode);
 			*curfile = iop_finish(iop);
 			if (iop->public.fd == INVALID_HANDLE)
@@ -501,7 +501,7 @@ nextfile(IOBUF **curfile, bool skipping)
 			else if (iop->valid)
 				iop->errcode = 0;
 
-			if (! do_traditional && iop->errcode != 0)
+			if (iop->errcode != 0)
 				update_ERRNO_int(iop->errcode);
 
 			return ++i;	/* run beginfile block */
@@ -513,8 +513,7 @@ nextfile(IOBUF **curfile, bool skipping)
 		/* no args. -- use stdin */
 		/* FNR is init'ed to 0 */
 		errno = 0;
-		if (! do_traditional)
-			update_ERRNO_int(errno);
+		update_ERRNO_int(errno);
 
 		unref(FILENAME_node->var_value);
 		FILENAME_node->var_value = make_string("-", 1);
@@ -870,9 +869,9 @@ redirect_string(const char *str, size_t explen, bool not_string,
 			if (rp->pid != -1)
 #ifdef __MINGW32__
 				/* MinGW cannot wait for any process.  */
-				wait_any(rp->pid);
+				wait_any_block_signals(rp->pid);
 #else
-				wait_any(0);
+				wait_any_block_signals(0);
 #endif
 		}
 #endif /* PIPES_SIMULATED */
@@ -990,7 +989,7 @@ redirect_string(const char *str, size_t explen, bool not_string,
 					/* do not free rp, saving it for reuse (save_rp = rp) */
 					return NULL;
 				}
-				if (! do_traditional && rp->iop->errcode != 0)
+				if (rp->iop->errcode != 0)
 					update_ERRNO_int(rp->iop->errcode);
 				iop_close(rp->iop);
 				rp->iop = NULL;
@@ -1130,7 +1129,7 @@ redirect_string(const char *str, size_t explen, bool not_string,
 struct redirect *
 redirect(NODE *redir_exp, int redirtype, int *errflg, bool failure_fatal)
 {
-	bool not_string = ((fixtype(redir_exp)->flags & STRING) == 0);
+	bool not_string = ((fixtype(redir_exp)->flags & (STRING|USER_INPUT)) == 0);
 
 	redir_exp = force_string(redir_exp);
 	return redirect_string(redir_exp->stptr, redir_exp->stlen, not_string,
@@ -1404,10 +1403,8 @@ close_redir(struct redirect *rp, bool exitwarn, two_way_close_type how)
 					 status, rp->value, s);
 		}
 
-		if (! do_traditional) {
-			/* set ERRNO too so that program can get at it */
-			update_ERRNO_int(save_errno);
-		}
+		/* set ERRNO too so that program can get at it */
+		update_ERRNO_int(save_errno);
 	}
 
 checkwarn:
@@ -2197,7 +2194,7 @@ two_way_open(const char *str, struct redirect *rp, int extfd)
 		find_input_parser(rp->iop);
 		iop_finish(rp->iop);
 		if (! rp->iop->valid) {
-			if (! do_traditional && rp->iop->errcode != 0)
+			if (rp->iop->errcode != 0)
 				update_ERRNO_int(rp->iop->errcode);
 			iop_close(rp->iop);
 			rp->iop = NULL;
@@ -2321,7 +2318,7 @@ two_way_open(const char *str, struct redirect *rp, int extfd)
 		find_input_parser(rp->iop);
 		iop_finish(rp->iop);
 		if (! rp->iop->valid) {
-			if (! do_traditional && rp->iop->errcode != 0)
+			if (rp->iop->errcode != 0)
 				update_ERRNO_int(rp->iop->errcode);
 			iop_close(rp->iop);
 			rp->iop = NULL;
@@ -2361,7 +2358,7 @@ use_pipes:
 	int ptoc[2], ctop[2];
 	int pid;
 	int save_errno;
-#if defined(__MINGW32__)
+#if defined(__MINGW32__) || defined(_MSC_VER)
 	int save_stdout, save_stdin;
 	char *qcmd = NULL;
 #endif
@@ -2377,7 +2374,7 @@ use_pipes:
 		return false;
 	}
 
-#if defined(__MINGW32__)
+#if defined(__MINGW32__) || defined(_MSC_VER)
 	save_stdin = dup(0);	/* duplicate stdin */
 	save_stdout = dup(1);	/* duplicate stdout */
 
@@ -2450,7 +2447,7 @@ use_pipes:
 		return false;
 	}
 
-#else /* NOT __MINGW32__ */
+#else /* NOT (__MINGW32__ || _MSC_VER) */
 	if ((pid = fork()) < 0) {
 		save_errno = errno;
 		close(ptoc[0]); close(ptoc[1]);
@@ -2478,7 +2475,7 @@ use_pipes:
 		execl("/bin/sh", "sh", "-c", str, NULL);
 		_exit(errno == ENOENT ? 127 : 126);
 	}
-#endif /* NOT __MINGW32__ */
+#endif /* NOT (__MINGW32__ || _MSC_VER) */
 
 	/* parent */
 	if ((BINMODE & BINMODE_INPUT) != 0)
@@ -2490,7 +2487,7 @@ use_pipes:
 	find_input_parser(rp->iop);
 	iop_finish(rp->iop);
 	if (! rp->iop->valid) {
-		if (! do_traditional && rp->iop->errcode != 0)
+		if (rp->iop->errcode != 0)
 			update_ERRNO_int(rp->iop->errcode);
 		iop_close(rp->iop);
 		rp->iop = NULL;
@@ -2518,9 +2515,9 @@ use_pipes:
 	else
 		find_output_wrapper(& rp->output);
 
-#if !defined(__MINGW32__)
+#if !defined(__MINGW32__) && !defined(_MSC_VER)
 	os_close_on_exec(ctop[0], str, "pipe", "from");
-	os_close_on_exec(ptoc[1], str, "pipe", "from");
+	os_close_on_exec(ptoc[1], str, "pipe", "to");
 
 	(void) close(ptoc[0]);
 	(void) close(ctop[1]);
@@ -2541,11 +2538,11 @@ use_pipes:
 #ifndef PIPES_SIMULATED		/* real pipes */
 
 /*
- * wait_any --- if the argument pid is 0, wait for all child processes that
- * have exited.  We loop to make sure to reap all children that have exited to
- * minimize the risk of running out of process slots.  Since we don't process
- * SIGCHLD, we do not immediately reap exited children.  So when we get here,
- * we want to reap any that have piled up.
+ * wait_any_block_signals --- if the argument pid is 0, wait for all child
+ * processes that have exited.  We loop to make sure to reap all children
+ * that have exited to minimize the risk of running out of process slots.
+ * Since we don't process SIGCHLD, we do not immediately reap exited
+ * children.  So when we get here, we want to reap any that have piled up.
  *
  * Note: on platforms that do not support waitpid with WNOHANG, when called with
  * a zero argument, this function will hang until all children have exited.
@@ -2555,18 +2552,20 @@ use_pipes:
  * I don't see why that should interfere with any signal handlers.  But I am
  * reluctant to remove this protection.  So I changed to use sigprocmask to
  * block signals instead to avoid interfering with installed signal handlers.
+ *
+ * ADR, 2025-07-29: I think this is so that a signal can interrupt a
+ * subprocess without killing gawk itself.  The code for handling process
+ * waiting and status updating is factored out to wait_any() so that
+ * do_system() in builtin.c can do its own signal management.
  */
 
-int
-wait_any(int interesting)	/* pid of interest, if any */
+static int
+wait_any_block_signals(int interesting)	/* pid of interest, if any */
 {
-	int pid;
 	int status = 0;
-	struct redirect *redp;
 #ifdef HAVE_SIGPROCMASK
 	sigset_t set, oldset;
 
-	/* I have no idea why we are blocking signals during this function... */
 	sigemptyset(& set);
 	sigaddset(& set, SIGINT);
 	sigaddset(& set, SIGHUP);
@@ -2576,8 +2575,36 @@ wait_any(int interesting)	/* pid of interest, if any */
 	void (*hstat)(int), (*istat)(int), (*qstat)(int);
 
 	istat = signal(SIGINT, SIG_IGN);
+#if !defined(__MINGW32__) && !defined(_MSC_VER)
+	hstat = signal(SIGHUP, SIG_IGN);
+	qstat = signal(SIGQUIT, SIG_IGN);
 #endif
-#ifdef __MINGW32__
+#endif
+
+	status = wait_any(interesting);
+
+#ifdef HAVE_SIGPROCMASK
+	sigprocmask(SIG_SETMASK, & oldset, NULL);
+#else
+	signal(SIGINT, istat);
+#if !defined(__MINGW32__) && !defined(_MSC_VER)
+	signal(SIGHUP, hstat);
+	signal(SIGQUIT, qstat);
+#endif
+#endif
+	return status;
+}
+
+/* wait_any --- wait for a child to die */
+
+int
+wait_any(int interesting)	/* pid of interest, if any */
+{
+	int pid;
+	int status = 0;
+	struct redirect *redp;
+
+#if defined(__MINGW32__) || defined(_MSC_VER)
 	if (interesting < 0) {
 		status = -1;
 		pid = -1;
@@ -2592,11 +2619,7 @@ wait_any(int interesting)	/* pid of interest, if any */
 				break;
 			}
 	}
-#else /* ! __MINGW32__ */
-#ifndef HAVE_SIGPROCMASK
-	hstat = signal(SIGHUP, SIG_IGN);
-	qstat = signal(SIGQUIT, SIG_IGN);
-#endif
+#else /* ! (__MINGW32__ || _MSC_VER) */
 	for (;;) {
 # if defined(HAVE_WAITPID) && defined(WNOHANG)
 		/*
@@ -2625,16 +2648,7 @@ wait_any(int interesting)	/* pid of interest, if any */
 		if (pid == -1 && errno == ECHILD)
 			break;
 	}
-#ifndef HAVE_SIGPROCMASK
-	signal(SIGHUP, hstat);
-	signal(SIGQUIT, qstat);
-#endif
-#endif /* ! __MINGW32__ */
-#ifndef HAVE_SIGPROCMASK
-	signal(SIGINT, istat);
-#else
-	sigprocmask(SIG_SETMASK, & oldset, NULL);
-#endif
+#endif /* ! (__MINGW32__ || _MSC_VER) */
 	return status;
 }
 
@@ -2645,7 +2659,7 @@ gawk_popen(const char *cmd, struct redirect *rp)
 {
 	int p[2];
 	int pid;
-#if defined(__MINGW32__)
+#if defined(__MINGW32__) || defined(_MSC_VER)
 	int save_stdout;
 	char *qcmd = NULL;
 #endif
@@ -2655,13 +2669,13 @@ gawk_popen(const char *cmd, struct redirect *rp)
 	 * but this could cause gawk to hang when it is started in a pipeline
 	 * and thus has a child process feeding it input (shell dependent).
 	 *
-	 * (void) wait_any(0);	// wait for outstanding processes
+	 * (void) wait_any_block_signals(0);	// wait for outstanding processes
 	 */
 
 	if (pipe(p) < 0)
 		fatal(_("cannot open pipe `%s': %s"), cmd, strerror(errno));
 
-#if defined(__MINGW32__)
+#if defined(__MINGW32__) || defined(_MSC_VER)
 	rp->iop = NULL;
 	save_stdout = dup(1); /* save stdout */
 	if (save_stdout == -1) {
@@ -2696,7 +2710,7 @@ gawk_popen(const char *cmd, struct redirect *rp)
 	}
 	close(save_stdout);
 
-#else /* NOT __MINGW32__ */
+#else /* NOT (__MINGW32__ || _MSC_VER) */
 	if ((pid = fork()) == 0) {
 		if (close(1) == -1)
 			fatal(_("close of stdout in child failed: %s"),
@@ -2709,14 +2723,14 @@ gawk_popen(const char *cmd, struct redirect *rp)
 		execl("/bin/sh", "sh", "-c", cmd, NULL);
 		_exit(errno == ENOENT ? 127 : 126);
 	}
-#endif /* NOT __MINGW32__ */
+#endif /* NOT (__MINGW32__ || _MSC_VER) */
 
 	if (pid == -1) {
 		close(p[0]); close(p[1]);
 		fatal(_("cannot create child process for `%s' (fork: %s)"), cmd, strerror(errno));
 	}
 	rp->pid = pid;
-#if !defined(__MINGW32__)
+#if !defined(__MINGW32__) && !defined(_MSC_VER)
 	if (close(p[1]) == -1) {
 		close(p[0]);
 		fatal(_("close of pipe failed: %s"), strerror(errno));
@@ -2729,7 +2743,7 @@ gawk_popen(const char *cmd, struct redirect *rp)
 	find_input_parser(rp->iop);
 	iop_finish(rp->iop);
 	if (! rp->iop->valid) {
-		if (! do_traditional && rp->iop->errcode != 0)
+		if (rp->iop->errcode != 0)
 			update_ERRNO_int(rp->iop->errcode);
 		iop_close(rp->iop);
 		rp->iop = NULL;
@@ -2750,7 +2764,7 @@ gawk_pclose(struct redirect *rp)
 	/* process previously found, return stored status */
 	if (rp->pid == -1)
 		return rp->status;
-	rp->status = sanitize_exit_status(wait_any(rp->pid));
+	rp->status = sanitize_exit_status(wait_any_block_signals(rp->pid));
 	rp->pid = -1;
 	return rp->status;
 }
@@ -2785,7 +2799,7 @@ gawk_popen(const char *cmd, struct redirect *rp)
 	find_input_parser(rp->iop);
 	iop_finish(rp->iop);
 	if (! rp->iop->valid) {
-		if (! do_traditional && rp->iop->errcode != 0)
+		if (rp->iop->errcode != 0)
 			update_ERRNO_int(rp->iop->errcode);
 		(void) pclose(current);
 		rp->iop->public.fd = INVALID_HANDLE;
@@ -2837,13 +2851,13 @@ do_getline_redir(int into_variable, enum redirval redirtype)
 
 	assert(redirtype != redirect_none);
 	redir_exp = TOP();
+	redir_exp = elem_new_to_scalar(redir_exp);
 	rp = redirect(redir_exp, redirtype, & redir_error, false);
 	DEREF(redir_exp);
 	decr_sp();
 	if (rp == NULL) {
 		if (redir_error) { /* failed redirect */
-			if (! do_traditional)
-				update_ERRNO_int(redir_error);
+			update_ERRNO_int(redir_error);
 		}
 		return make_number((AWKNUM) -1.0);
 	} else if ((rp->flag & RED_TWOWAY) != 0 && rp->iop == NULL) {
@@ -2861,7 +2875,7 @@ do_getline_redir(int into_variable, enum redirval redirtype)
 	errcode = 0;
 	retval = get_a_record(& s, & cnt, iop, & errcode, (lhs ? NULL : & field_width));
 	if (errcode != 0) {
-		if (! do_traditional && (errcode != -1))
+		if (errcode != -1)
 			update_ERRNO_int(errcode);
 		return make_number((AWKNUM) retval);
 	}
@@ -2913,7 +2927,7 @@ do_getline(int into_variable, IOBUF *iop)
 	errcode = 0;
 	retval = get_a_record(& s, & cnt, iop, & errcode, (into_variable ? NULL : & field_width));
 	if (errcode != 0) {
-		if (! do_traditional && (errcode != -1))
+		if (errcode != -1)
 			update_ERRNO_int(errcode);
 		if (into_variable)
 			(void) POP_ADDRESS();
@@ -3150,7 +3164,7 @@ srcopen(SRCFILE *s)
 
 	if (s->stype == SRC_STDIN)
 		fd = fileno(stdin);
-	else if (s->stype == SRC_FILE || s->stype == SRC_INC)
+	else if (s->stype == SRC_FILE || s->stype == SRC_INC || s->stype == SRC_NSINC)
 		fd = devopen(s->fullpath, "r");
 
 	/* set binary mode so that debugger byte offset calculations will be right */
@@ -3335,6 +3349,30 @@ find_two_way_processor(const char *name, struct redirect *rp)
 	return false;
 }
 
+/* file_can_timeout --- return true if file i/o might could timeout */
+
+static inline bool
+file_can_timeout(int fd, mode_t st_mode)
+{
+	switch (st_mode & S_IFMT) {
+	case S_IFIFO:
+#ifdef S_IFSOCK
+	case S_IFSOCK:
+#endif
+		return true;
+	case S_IFCHR:
+		return isatty(fd);
+	case S_IFBLK:
+	case S_IFDIR:
+#ifdef S_IFLNK
+	case S_IFLNK:
+#endif
+	case S_IFREG:
+	default:
+	       return false;
+	}
+}
+
 /*
  * IOBUF management is somewhat complicated.  In particular,
  * it is possible and OK for an IOBUF to be allocated with
@@ -3390,6 +3428,7 @@ iop_alloc(int fd, const char *name, int errno_val)
 	iop->public.read_func = ( ssize_t(*)(int, void *, size_t) ) read;
 	iop->valid = false;
 	iop->errcode = errno_val;
+	iop->can_timeout = false;
 
 	if (fd != INVALID_HANDLE)
 		fstat(fd, & iop->public.sbuf);
@@ -3406,6 +3445,8 @@ iop_alloc(int fd, const char *name, int errno_val)
 		if (statf(name, & iop->public.sbuf) < 0)
 			memset(& iop->public.sbuf, 0, sizeof(struct stat));
 	}
+	if (iop->public.sbuf.st_mode != 0)
+		iop->can_timeout = file_can_timeout(fd, iop->public.sbuf.st_mode);
 
 	return iop;
 }
@@ -3948,7 +3989,7 @@ get_a_record(char **out,        /* pointer to pointer to data */
 	if (at_eof(iop) && no_data_left(iop))
 		return EOF;
 
-	if (read_can_timeout)
+	if (iop->can_timeout && read_can_timeout)
 		read_timeout = get_read_timeout(iop);
 
 	if (iop->public.get_record != NULL) {
@@ -4082,7 +4123,8 @@ get_a_record(char **out,        /* pointer to pointer to data */
 	 * but Bitter Experience teaches us not to make ``that'll never
 	 * happen'' kinds of assumptions.
 	 */
-	rtval = RT_node->var_value;
+	if (! do_traditional)
+		rtval = RT_node->var_value;
 
 	if (recm.rt_len == 0) {
 		set_RT_to_null();
@@ -4106,12 +4148,12 @@ get_a_record(char **out,        /* pointer to pointer to data */
 			lastmatchrec = matchrec;
 			set_RT(recm.rt_start, recm.rt_len);
 		} else if (matchrec == rs1scan) {
-			if (rtval->stlen != 1 || rtval->stptr[0] != recm.rt_start[0])
+			if (! do_traditional && (rtval->stlen != 1 || rtval->stptr[0] != recm.rt_start[0]))
 				set_RT(recm.rt_start, recm.rt_len);
 			/* else
 				leave it alone */
 		} else if (matchrec == rsnullscan) {
-			if (rtval->stlen >= recm.rt_len) {
+			if (! do_traditional && (rtval->stlen >= recm.rt_len)) {
 				rtval->stlen = recm.rt_len;
 				free_wstr(rtval);
 			} else
@@ -4191,7 +4233,7 @@ set_RS()
 		RS_is_null = true;
 		if (first_time || ! do_csv)
 			matchrec = rsnullscan;
-	} else if ((RS->stlen > 1 || (RS->flags & REGEX) != 0) && ! do_traditional) {
+	} else if ((RS->stlen > 1 || (RS->flags & REGEX) != 0) && ! do_posix) {
 		static bool warned = false;
 
 		RS_re[0] = make_regexp(RS->stptr, RS->stlen, false, true, true);
@@ -4202,7 +4244,7 @@ set_RS()
 			matchrec = rsrescan;
 
 		if (do_lint_extensions && ! warned) {
-			lintwarn(_("multicharacter value of `RS' is a gawk extension"));
+			lintwarn(_("multicharacter value of RS is a gawk extension"));
 			warned = true;
 		}
 	} else {
@@ -4311,9 +4353,15 @@ inetfile(const char *str, size_t len, struct inet_socket_info *isi)
 		return false;
 	if (memcmp(cp, "tcp/", 4) == 0)
 		isi->protocol = SOCK_STREAM;
-	else if (memcmp(cp, "udp/", 4) == 0)
+	else if (memcmp(cp, "udp/", 4) == 0) {
+		static bool warned = false;
+
+		if (! warned) {
+			warned = true;
+			warning(_("support for the UDP protocol is obsolete and will eventually be removed"));
+		}
 		isi->protocol = SOCK_DGRAM;
-	else
+	} else
 		return false;
 	cp += 4;
 
@@ -4469,7 +4517,7 @@ get_read_timeout(IOBUF *iop)
 static ssize_t
 read_with_timeout(int fd, void *buf, size_t size)
 {
-#if ! defined(VMS)
+#if ! defined(VMS) && ! defined(_MSC_VER)
 	fd_set readfds;
 	struct timeval tv;
 #ifdef __MINGW32__
@@ -4512,9 +4560,9 @@ read_with_timeout(int fd, void *buf, size_t size)
 	errno = EAGAIN;
 #endif
 	return -1;
-#else  /* VMS */
+#else  /* VMS || _MSC_VER */
 	return read(fd, buf, size);
-#endif	/* VMS */
+#endif	/* VMS || _MSC_VER */
 }
 
 /*
@@ -4605,19 +4653,54 @@ avoid_flush(const char *name)
  * to be able to reset SIGPIPE. Bleah.
  */
 
+/* N.B. On 2025-07-29, we had a bug report related to a docker container
+ * that was configured with default 'ulimit -n' of 1073741816 files,
+ * so keeping an array of all fds was unworkable without overriding
+ * the default ulimit. We can solve this problem by using a hash table
+ * instead of an array of getdtablesize() fds. */
+/* #define PIPE_HASH_SIZE	127 */
+
 typedef struct write_pipe {
 	FILE *fp;
 	pid_t pid;
+#ifdef PIPE_HASH_SIZE
+	struct write_pipe *next;
+#endif /* PIPE_HASH_SIZE */
 } write_pipe;
 
 static write_pipe *open_pipes = NULL;
+
+
+#ifdef PIPE_HASH_SIZE
+
+/* save_pipe: save a pipe to the hash table */
+
+static void
+save_pipe(int fd, FILE *fp, pid_t pid)
+{
+	write_pipe *bucket = &open_pipes[fd % PIPE_HASH_SIZE];
+	write_pipe *wp;
+
+	if (bucket->fp == NULL)
+		wp = bucket;
+	else {
+		emalloc(wp, write_pipe *, sizeof(write_pipe));
+		wp->next = bucket->next;
+		bucket->next = wp;
+	}
+	wp->fp = fp;
+	wp->pid = pid;
+}
+
+#endif /* PIPE_HASH_SIZE */
+
 
 /* gawk_popen_write --- open a pipe for writing, set up a FILE * return value. */
 
 static FILE *
 gawk_popen_write(const char *cmd)
 {
-#if defined(VMS) || defined(__MINGW32__)
+#if defined(VMS) || defined(__MINGW32__) || defined(_MSC_VER)
 	return popen(cmd, binmode("w"));
 #else
 	pid_t childpid;
@@ -4627,7 +4710,11 @@ gawk_popen_write(const char *cmd)
 		return NULL;
 
 	if (open_pipes == NULL) {
+#ifdef PIPE_HASH_SIZE
+		int count = PIPE_HASH_SIZE;
+#else
 		int count = getdtablesize();
+#endif
 
 		emalloc(open_pipes, write_pipe *, sizeof(write_pipe) * count);
 		memset(open_pipes, 0, sizeof(write_pipe) * count);
@@ -4657,9 +4744,13 @@ gawk_popen_write(const char *cmd)
 		return NULL;
 	}
 
+#ifdef PIPE_HASH_SIZE
+	save_pipe(pipefds[1], fp, childpid);
+#else
 	int index = pipefds[1];	// use the write file desciptor.
 	open_pipes[index].pid = childpid;
 	open_pipes[index].fp = fp;
+#endif /* PIPE_HASH_SIZE */
 
 	return fp;
 #endif
@@ -4673,24 +4764,44 @@ gawk_popen_write_close(FILE *fp)
 #if defined(VMS) || defined(__MINGW32__)
 	return pclose(fp);
 #else
-	int status, index;
+	write_pipe *wp;
+#ifdef PIPE_HASH_SIZE
+	write_pipe *parent;
+#endif
 
 	if (open_pipes == NULL || fp == NULL) {
 		errno = EINVAL;
 		return -1;
 	}
 
-	index = fileno(fp);
-	if (open_pipes[index].fp == fp) {
+#ifdef PIPE_HASH_SIZE
+	parent = NULL;
+	for (wp = &open_pipes[fileno(fp) % PIPE_HASH_SIZE]; wp != NULL;
+	     wp = wp->next) {
+#else
+	wp = &open_pipes[fileno(fp)];
+#endif
+	if (wp->fp == fp) {
+		int status;
+
 		(void) fflush(fp);
 		(void) fclose(fp);
-		status = wait_any(open_pipes[index].pid);
+		status = wait_any_block_signals(wp->pid);
 
-		open_pipes[index].fp = NULL;
-		open_pipes[index].pid = 0;
-
+		wp->fp = NULL;
+		wp->pid = 0;
+#ifdef PIPE_HASH_SIZE
+		if (parent != NULL) {
+			parent->next = wp->next;
+			efree(wp);
+		}
+#endif
 		return status;
 	}
+#ifdef PIPE_HASH_SIZE
+	parent = wp;
+	}
+#endif
 
 	errno = EBADF;
 	return -1;

@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 1986, 1988, 1989, 1991-2025,
+ * Copyright (C) 1986, 1988, 1989, 1991-2026,
  * the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
@@ -212,13 +212,13 @@ top:
 
 			case Node_var_new:
 uninitialized_scalar:
-				if (do_lint)
-					lintwarn(isparam ?
-						_("reference to uninitialized argument `%s'") :
-						_("reference to uninitialized variable `%s'"),
+				if (op != Op_push_arg_untyped) {	// not isarray() or typeof()
+					if (do_lint)
+						lintwarn(isparam ?
+							_("reference to uninitialized argument `%s'") :
+							_("reference to uninitialized variable `%s'"),
 								save_symbol->vname);
 
-				if (op != Op_push_arg_untyped) {
 					// convert very original untyped to scalar
 					m->type = Node_var;
 					m->var_value = dupnode(Nnull_string);
@@ -376,8 +376,16 @@ uninitialized_scalar:
 					fatal(_("reference to uninitialized element `%s[\"%.*s\"] is not allowed'"),
 						"SYMTAB", (int) t2->stlen, t2->stptr);
 				} else if (do_lint) {
-					lintwarn(_("reference to uninitialized element `%s[\"%.*s\"]'"),
-						array_vname(t1), (int) t2->stlen, t2->stptr);
+					/*
+					 * 10/2025: We used to do this (copy/pasted from elsewhere):
+					 *
+					 * lintwarn(_("reference to uninitialized element `%s[\"%.*s\"]'"),
+					 *	array_vname(t1), (int) t2->stlen, t2->stptr);
+					 *
+					 * But that's not really right, as this is Op_sub_array, something like
+					 * 	a[1][2] = "foo"
+					 * and there's no easy way to make a[1] be an array.
+					 */
 					if (t2->stlen == 0)
 						lintwarn(_("subscript of array `%s' is null string"), array_vname(t1));
 				}
@@ -870,8 +878,8 @@ mod:
 				if ((t1->flags & WSTRCUR) != 0 && (t2->flags & WSTRCUR) != 0) {
 					size_t wlen = t1->wstlen + t2->wstlen;
 
-					erealloc(t1->wstptr, wchar_t *, sizeof(wchar_t) * (wlen + 1));
-					memcpy(t1->wstptr + t1->wstlen, t2->wstptr, t2->wstlen * sizeof(wchar_t));
+					erealloc(t1->wstptr, char32_t *, sizeof(char32_t) * (wlen + 1));
+					memcpy(t1->wstptr + t1->wstlen, t2->wstptr, t2->wstlen * sizeof(char32_t));
 					t1->wstlen = wlen;
 					t1->wstptr[wlen] = L'\0';
 				} else

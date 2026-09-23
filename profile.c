@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 1999-2023, 2025, the Free Software Foundation, Inc.
+ * Copyright (C) 1999-2023, 2025, 2026 the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
  * AWK Programming Language.
@@ -53,8 +53,12 @@ static char *adjust_namespace(char *name, bool *malloced);
 #define DONT_FREE 1
 #define CAN_FREE  2
 
+#ifdef SIGHUP
 static void dump_and_exit(int signum) ATTRIBUTE_NORETURN;
+#endif
+#if defined(SIGHUP) || defined(SIGUSR1)
 static void just_dump(int signum);
+#endif
 
 /* pretty printing related functions and variables */
 
@@ -1307,7 +1311,7 @@ pp_string_fp(Func_print print_func, FILE *fp, const char *in_str,
 	efree(s);
 }
 
-
+#if defined(SIGHUP) || defined(SIGUSR1)
 /* just_dump --- dump the profile and function stack and keep going */
 
 static void
@@ -1321,7 +1325,9 @@ just_dump(int signum)
 	fflush(prof_fp);
 	signal(signum, just_dump);	/* for OLD Unix systems ... */
 }
+#endif	/* SIGUSR1 */
 
+#ifdef SIGHUP
 /* dump_and_exit --- dump the profile, the function stack, and exit */
 
 static void
@@ -1330,6 +1336,7 @@ dump_and_exit(int signum)
 	just_dump(signum);
 	final_exit(EXIT_FAILURE);
 }
+#endif	/* SIGHUP */
 
 /* print_lib_list --- print a list of all libraries loaded */
 
@@ -1376,10 +1383,10 @@ print_include_list(FILE *prof_fp)
 		return;
 
 	for (s = srcfiles->next; s != srcfiles; s = s->next) {
-		if (s->stype == SRC_INC) {
+		if (s->stype == SRC_INC || s->stype == SRC_NSINC) {
 			if (! printed_header) {
 				printed_header = true;
-				fprintf(prof_fp, _("\n# Included files (-i and/or @include)\n\n"));
+				fprintf(prof_fp, _("\n# Included files (-i and/or @include and/or @nsinclude)\n\n"));
 			}
 			found = true;
 			fprintf(prof_fp, "# @include \"%s\"", s->src);

@@ -54,9 +54,9 @@
 @c applies to and all the info about who's publishing this edition
 
 @c These apply across the board.
-@set UPDATE-MONTH February, 2025
-@set VERSION 5.3
-@set PATCHLEVEL 2
+@set UPDATE-MONTH February, 2026
+@set VERSION 5.4
+@set PATCHLEVEL 0
 
 @set GAWKINETTITLE TCP/IP Internetworking with @command{gawk}
 @set GAWKWORKFLOWTITLE Participating in @command{gawk} Development
@@ -68,78 +68,30 @@
 @set TITLE GAWK: Effective AWK Programming
 @end ifclear
 @set SUBTITLE A User's Guide for GNU Awk
-@set EDITION 5.3
+@set EDITION 5.4
 
 @iftex
-@set DOCUMENT book
-@set CHAPTER chapter
-@set APPENDIX appendix
-@set SECTION section
-@set SUBSECTION subsection
 @set DARKCORNER @inmargin{@image{lflashlight,1cm}, @image{rflashlight,1cm}}
-@set COMMONEXT (c.e.)
-@set PAGE page
 @end iftex
-@iflatex
-@set DOCUMENT book
-@set CHAPTER chapter
-@set APPENDIX appendix
-@set SECTION section
-@set SUBSECTION subsection
+@ifnottex
 @set DARKCORNER (d.c.)
-@set COMMONEXT (c.e.)
-@set PAGE page
-@end iflatex
+@end ifnottex
+
 @ifinfo
 @set DOCUMENT Info file
-@set CHAPTER major node
-@set APPENDIX major node
-@set SECTION minor node
-@set SUBSECTION node
-@set DARKCORNER (d.c.)
-@set COMMONEXT (c.e.)
 @set PAGE screen
 @end ifinfo
 @ifhtml
 @set DOCUMENT Web page
-@set CHAPTER chapter
-@set APPENDIX appendix
-@set SECTION section
-@set SUBSECTION subsection
-@set DARKCORNER (d.c.)
-@set COMMONEXT (c.e.)
 @set PAGE screen
 @end ifhtml
-@ifdocbook
+
+@ifnotinfo
+@ifnothtml
 @set DOCUMENT book
-@set CHAPTER chapter
-@set APPENDIX appendix
-@set SECTION section
-@set SUBSECTION subsection
-@set DARKCORNER (d.c.)
-@set COMMONEXT (c.e.)
 @set PAGE page
-@end ifdocbook
-@ifxml
-@set DOCUMENT book
-@set CHAPTER chapter
-@set APPENDIX appendix
-@set SECTION section
-@set SUBSECTION subsection
-@set DARKCORNER (d.c.)
-@set COMMONEXT (c.e.)
-@set PAGE page
-@end ifxml
-@ifplaintext
-@set DOCUMENT book
-@set CHAPTER chapter
-@set APPENDIX appendix
-@set SECTION section
-@set SUBSECTION subsection
-@set DARKCORNER (d.c.)
-@set COMMONEXT (c.e.)
-@set PAGE page
-@end ifplaintext
+@end ifnothtml
+@end ifnotinfo
 
 @ifdocbook
 @c empty on purpose
@@ -301,13 +253,13 @@ Fax: +1-617-542-2652
 Email: <email>gnu@@gnu.org</email>
 URL: <ulink url="https://www.gnu.org">https://www.gnu.org/</ulink></literallayout>
 
-<literallayout class="normal">Copyright &copy; 1989, 1991, 1992, 1993, 1996&ndash;2005, 2007, 2009&ndash;2025
+<literallayout class="normal">Copyright &copy; 1989, 1991, 1992, 1993, 1996&ndash;2005, 2007, 2009&ndash;2026
 Free Software Foundation, Inc.
 All Rights Reserved.</literallayout>
 @end docbook
 
 @ifnotdocbook
-Copyright @copyright{} 1989, 1991, 1992, 1993, 1996--2005, 2007, 2009--2025 @*
+Copyright @copyright{} 1989, 1991, 1992, 1993, 1996--2005, 2007, 2009--2026 @*
 Free Software Foundation, Inc.
 @end ifnotdocbook
 @sp 2
@@ -562,11 +514,14 @@ particular records in a file and perform operations upon them.
 * Regexp Operators::                    Regular Expression Operators.
 * Regexp Operator Details::             The actual details.
 * Interval Expressions::                Notes on interval expressions.
+* Non-greedy operators::                The POSIX 2024 shortest match
+                                        operators.
 * Bracket Expressions::                 What can go between @samp{[...]}.
 * Leftmost Longest::                    How much text matches.
 * Computed Regexps::                    Using Dynamic Regexps.
 * GNU Regexp Operators::                Operators specific to GNU software.
 * Case-sensitivity::                    How to do case-insensitive matching.
+* Choosing Matchers::                   Selecting the regexp matcher.
 * Regexp Summary::                      Regular expressions summary.
 * Records::                             Controlling how data is split into
                                         records.
@@ -888,6 +843,8 @@ particular records in a file and perform operations upon them.
 * Anagram Program::                     Finding anagrams from a dictionary.
 * Signature Program::                   People do amazing things with too much
                                         time on their hands.
+* Shortest match program::              Demonstrate shortest and longest match
+                                        operators.
 * Programs Summary::                    Summary of programs.
 * Programs Exercises::                  Exercises.
 * Nondecimal Data::                     Allowing nondecimal input data.
@@ -945,6 +902,8 @@ particular records in a file and perform operations upon them.
 * Naming Rules::                        Namespace and Component Naming Rules.
 * Internal Name Management::            How names are stored internally.
 * Namespace Example::                   An example of code using a namespace.
+* Inclusion For Namespaces::            Including a file without changing the
+                                        namespace.
 * Namespace And Features::              Namespaces and other @command{gawk}
                                         features.
 * Namespace Summary::                   Summarizing namespaces.
@@ -1636,7 +1595,7 @@ All appear in the index, under the heading ``sidebar.''
 @end ifclear
 
 Most of the time, the examples use complete @command{awk} programs.
-Some of the more advanced @value{SECTION}s show only the part of the @command{awk}
+Some of the more advanced sections show only the part of the @command{awk}
 program that illustrates the concept being described.
 
 Although this @value{DOCUMENT} is aimed principally at people who have not been
@@ -1706,7 +1665,7 @@ doing something when a record is matched, and the predefined variables
 @ref{Arrays},
 covers @command{awk}'s one-and-only data structure: the associative array.
 Deleting array elements and whole arrays is described, as well as
-sorting arrays in @command{gawk}.  The @value{CHAPTER} also describes how
+sorting arrays in @command{gawk}.  The chapter also describes how
 @command{gawk} provides arrays of arrays.
 
 @item
@@ -1864,7 +1823,6 @@ The GNU FDL}
 is the license that covers this @value{DOCUMENT}.
 @end itemize
 
-@c ok not to use CHAPTER / SECTION here
 Some of the chapters have exercise sections; these have also been
 omitted from the print edition but are available online.
 @end ifset
@@ -1884,7 +1842,7 @@ Because of this, the typographical conventions
 are slightly different than in other books you may have read.
 @end ifnotinfo
 @ifinfo
-This @value{SECTION} briefly documents the typographical conventions used in Texinfo.
+This section briefly documents the typographical conventions used in Texinfo.
 @end ifinfo
 
 Examples you would type at the command line are preceded by the common
@@ -1980,14 +1938,15 @@ But, as noted by the opening quote, any coverage of dark
 corners is by definition incomplete.
 
 @cindex c.e. @seeentry{common extensions}
+@cindex common extensions @subentry definition of
 Extensions to the standard @command{awk} language that are supported by
 more than one @command{awk} implementation are marked
 @ifclear FOR_PRINT
-``@value{COMMONEXT},'' and listed in the index under ``common extensions''
+``(c.e.),'' and listed in the index under ``common extensions''
 and ``extensions, common.''
 @end ifclear
 @ifset FOR_PRINT
-``@value{COMMONEXT}'' for ``common extension.''
+``(c.e.)'' for ``common extension.''
 @end ifset
 
 @node Manual History
@@ -2037,7 +1996,6 @@ stage of development.
 
 @cindex Linux @seeentry{GNU/Linux}
 @cindex GNU/Linux
-@cindex operating systems @subentry BSD-based
 Until the GNU operating system is more fully developed, you should
 consider using GNU/Linux, a freely distributable, Unix-like operating
 system for Intel,
@@ -2466,7 +2424,7 @@ and run it with a command like this:
 awk -f @var{program-file} @var{input-file1} @var{input-file2} @dots{}
 @end example
 
-This @value{SECTION} discusses both mechanisms, along with several
+This section discusses both mechanisms, along with several
 variations of each.
 
 @menu
@@ -2516,7 +2474,7 @@ reliable because there are no other files to misplace.
 
 Later in this chapter, in
 @ifdocbook
-the @value{SECTION}
+the section
 @end ifdocbook
 @ref{Very Simple},
 we'll see examples of several short,
@@ -2792,7 +2750,7 @@ $ @kbd{nawk '@{ print "hello" @} # let's be cute'}
 @cindex backslash (@code{\})
 Putting a backslash before the single quote in @samp{let's} wouldn't help,
 because backslashes are not special inside single quotes.
-The next @value{SUBSECTION} describes the shell's quoting rules.
+The next subsection describes the shell's quoting rules.
 @end quotation
 
 @node Quoting
@@ -3012,7 +2970,7 @@ How to print all lines in a file surrounded by double quotes (on Windows):
 
 gawk "{ print \"\042\" $0 \"\042\" }" <file>
 
-Maybe this is a helpfull tip for other (Windows) gawk users. However, i
+Maybe this is a helpful tip for other (Windows) gawk users. However, i
 don't have a clue as to where to "publish" this tip! Do you?
 
 Kind regards,
@@ -3455,7 +3413,7 @@ After the last line of output from @command{ls} has been processed, the
 In this example, the value of @code{sum} is 80600.
 
 These more advanced @command{awk} techniques are covered in later
-@value{SECTION}s
+sections
 (@pxref{Action Overview}).  Before you can move on to more
 advanced @command{awk} programming, you have to know how @command{awk} interprets
 your input and displays your output.  By manipulating fields and using
@@ -3577,7 +3535,7 @@ line. For example:
 
 @example
 @group
-$ @kbd{gawk 'BEGIN @{ print "dont panic" # a friendly \}
+$ @kbd{gawk 'BEGIN @{ print "don\47t panic" # a friendly \}
 > @kbd{                                   BEGIN rule}
 > @kbd{@}'}
 @error{} gawk: cmd. line:2:                BEGIN rule
@@ -3635,7 +3593,7 @@ When @command{awk} statements within one rule are short, you might want to put
 more than one of them on a line.  This is accomplished by separating the statements
 with a semicolon (@samp{;}).
 This also applies to the rules themselves.
-Thus, the program shown at the start of this @value{SECTION}
+Thus, the program shown at the start of this section
 could also be written this way:
 
 @example
@@ -3754,7 +3712,7 @@ a comma, open brace, question mark, colon,
 @node Invoking Gawk
 @chapter Running @command{awk} and @command{gawk}
 
-This @value{CHAPTER} covers how to run @command{awk}, both POSIX-standard
+This chapter covers how to run @command{awk}, both POSIX-standard
 and @command{gawk}-specific command-line options, and what
 @command{awk} and
 @command{gawk} do with nonoption arguments.
@@ -3765,7 +3723,7 @@ and obsolete and undocumented options and/or features.
 
 Many of the options and features described here are discussed in
 more detail later in the @value{DOCUMENT}; feel free to skip over
-things in this @value{CHAPTER} that don't interest you right now.
+things in this chapter that don't interest you right now.
 
 @menu
 * Command Line::                How to run @command{awk}.
@@ -4239,8 +4197,7 @@ values in input data
 (@pxref{Nondecimal Data}).
 
 @quotation CAUTION
-This option can severely break old programs.  Use with care.  Also note
-that this option may disappear in a future version of @command{gawk}.
+This option can severely break old programs.  Use with care.
 @end quotation
 
 @item @option{-N}
@@ -4669,7 +4626,7 @@ behaves.
 @cindex search paths @subentry for source files
 @cindex differences in @command{awk} and @command{gawk} @subentry @env{AWKPATH} environment variable
 @ifinfo
-The previous @value{SECTION} described how @command{awk} program files can be named
+The previous section described how @command{awk} program files can be named
 on the command line with the @option{-f} option.
 @end ifinfo
 In most @command{awk}
@@ -4974,12 +4931,13 @@ to @code{EXIT_FAILURE}.
 @c Panos Papadopoulos <panos1962@gmail.com> contributed the original
 @c text for this section.
 
-This @value{SECTION} describes a feature that is specific to @command{gawk}.
+This section describes a feature that is specific to @command{gawk}.
+It discusses how one source file may include another.
 
 @cindex @code{@@} (at-sign) @subentry @code{@@include} directive
 @cindex at-sign (@code{@@}) @subentry @code{@@include} directive
-@cindex file inclusion, @code{@@include} directive
-@cindex including files, @code{@@include} directive
+@cindex file inclusion @subentry @code{@@include} directive
+@cindex including files @subentry @code{@@include} directive
 @cindex @code{@@include} directive @sortas{include directive}
 @cindex @env{AWKPATH} environment variable
 @cindex environment variables @subentry @env{AWKPATH}
@@ -5103,14 +5061,21 @@ source is not loaded if it has been previously loaded.
 The rules for finding a source file described in @ref{AWKPATH Variable} also
 apply to files loaded with @code{@@include}.
 
+@cindex @code{@@} (at-sign) @subentry @code{@@nsinclude} directive
+@cindex at-sign (@code{@@}) @subentry @code{@@nsinclude} directive
+@cindex file inclusion @subentry @code{@@nsinclude} directive
+@cindex including files @subentry @code{@@nsinclude} directive
+@cindex @code{@@nsinclude} directive @sortas{nsinclude directive}
 Finally, files included with @code{@@include}
 are treated as if they had @samp{@@namespace "awk"}
 at their beginning.  @xref{Changing The Namespace}, for more information.
+However, there is a separate @code{@@nsinclude} command which
+does not change the namespace; see @ref{Inclusion For Namespaces}.
 
 @node Loading Shared Libraries
 @section Loading Dynamic Extensions into Your Program
 
-This @value{SECTION} describes a feature that is specific to @command{gawk}.
+This section describes a feature that is specific to @command{gawk}.
 
 @cindex @code{@@} (at-sign) @subentry @code{@@load} directive
 @cindex at-sign (@code{@@}) @subentry @code{@@load} directive
@@ -5164,7 +5129,7 @@ It also describes the @code{ordchr} extension.
 @cindex options @subentry deprecated
 @cindex features @subentry deprecated
 @cindex obsolete features
-This @value{SECTION} describes features and/or command-line options from
+This section describes features and/or command-line options from
 previous releases of @command{gawk} that either are not available in the
 current version or are still supported but deprecated (meaning that
 they will @emph{not} be in a future release).
@@ -5179,7 +5144,7 @@ see @ref{Auto-set}.)
 @end ignore
 
 @ignore
-This @value{SECTION}
+This section
 is thus essentially a place holder,
 in case some option becomes obsolete in a future version of @command{gawk}.
 @end ignore
@@ -5206,7 +5171,7 @@ For more information see @ref{MPFR On Parole}.
 @end quotation
 
 @cindex shells @subentry sea
-This @value{SECTION} intentionally left
+This section intentionally left
 blank.
 
 @ignore
@@ -5244,7 +5209,8 @@ You can insert newlines after the @samp{;} in @code{for} loops.
 This seems to have been a long-undocumented feature in Unix @command{awk}.
 
 Similarly, you may use @code{print} or @code{printf} statements in the
-@var{init} and @var{increment} parts of a @code{for} loop.  This is another
+@var{init} and @var{increment} parts of a @code{for} loop, along with
+the @code{delete} statement. This is another
 long-undocumented ``feature'' of Unix @command{awk}.
 
 @command{gawk} lets you use the names of built-in functions that are
@@ -5281,6 +5247,10 @@ $ @kbd{gawk -v LINENO=10 'BEGIN @{ print("hi" @}'}
 @error{} gawk: cmd. line:11: BEGIN @{ print("hi" @}
 @error{} gawk: cmd. line:11:                    ^ syntax error
 @end example
+
+If the environment variable @env{MAGIC_XYZZY} exists, then it's
+possible to load extensions, even with @option{--posix}
+or @option{--traditional}.
 
 @end ignore
 
@@ -5379,7 +5349,7 @@ or C++ using the @code{@@load} directive and/or the @option{-l} option.
 A @dfn{regular expression}, or @dfn{regexp}, is a way of describing a
 set of strings.
 Because regular expressions are such a fundamental part of @command{awk}
-programming, their format and use deserve a separate @value{CHAPTER}.
+programming, their format and use deserve a separate chapter.
 
 @cindex forward slash (@code{/}) @subentry to enclose regular expressions
 @cindex @code{/} (forward slash) @subentry to enclose regular expressions
@@ -5394,7 +5364,7 @@ the three adjacent characters @samp{foo} @emph{anywhere} in the record.  Other
 kinds of regexps let you specify more complicated classes of strings.
 
 @ifnotinfo
-Initially, the examples in this @value{CHAPTER} are simple.
+Initially, the examples in this chapter are simple.
 As we explain more about how
 regular expressions work, we present more complicated instances.
 @end ifnotinfo
@@ -5408,6 +5378,7 @@ regular expressions work, we present more complicated instances.
 * Computed Regexps::            Using Dynamic Regexps.
 * GNU Regexp Operators::        Operators specific to GNU software.
 * Case-sensitivity::            How to do case-insensitive matching.
+* Choosing Matchers::           Selecting the regexp matcher.
 * Regexp Summary::              Regular expressions summary.
 @end menu
 
@@ -5603,7 +5574,7 @@ The hexadecimal value @var{hh}, where @var{hh} stands for a sequence
 of hexadecimal digits (@samp{0}--@samp{9}, and either @samp{A}--@samp{F}
 or @samp{a}--@samp{f}).  A maximum of two digits are allowed after
 the @samp{\x}. Any further hexadecimal digits are treated as simple
-letters or numbers.  @value{COMMONEXT}
+letters or numbers.  (c.e.)
 (The @samp{\x} escape sequence is not allowed in POSIX awk.)
 
 @quotation CAUTION
@@ -5627,7 +5598,7 @@ The hexadecimal value @var{hh}, where @var{hh} stands for a sequence
 of one or more hexadecimal digits (@samp{0}--@samp{9}, and either
 @samp{A}--@samp{F} or @samp{a}--@samp{f}).  A maximum of eight digits
 are allowed after the @samp{\u}. Any further hexadecimal digits are
-treated as simple letters or numbers.  @value{COMMONEXT} (The @samp{\u}
+treated as simple letters or numbers.  (c.e.) (The @samp{\u}
 escape sequence is not allowed in POSIX awk.)
 
 This escape sequence is intended for designating a character in
@@ -5774,6 +5745,7 @@ increase the power and versatility of regular expressions.
 @menu
 * Regexp Operator Details::     The actual details.
 * Interval Expressions::        Notes on interval expressions.
+* Non-greedy operators::        The POSIX 2024 shortest match operators.
 @end menu
 
 @node Regexp Operator Details
@@ -5925,6 +5897,13 @@ Second, @samp{*} finds as many repetitions as possible. If the text
 to be matched is @samp{phhhhhhhhhhhhhhooey}, @samp{ph*} matches all of
 the @samp{h}s.
 
+@cindex @code{*?} (asterisk) @subentry @code{*?} operator @subentry as regexp operator
+@cindex asterisk (@code{*?}) @subentry @code{*?} operator @subentry as regexp operator
+@item @code{*?}
+Shortest match or @dfn{non-greedy} version of the @samp{*} operator.
+This operator and the other non-greedy operators are discussed separately,
+shortly, in @ref{Non-greedy operators}.
+
 @cindex @code{+} (plus sign) @subentry regexp operator
 @cindex plus sign (@code{+}) @subentry regexp operator
 @item @code{+}
@@ -5933,12 +5912,22 @@ matched at least once.  This means that @samp{wh+y}
 would match @samp{why} and @samp{whhy}, but not @samp{wy}, whereas
 @samp{wh*y} would match all three.
 
+@cindex @code{+?} (plus sign) @subentry regexp operator
+@cindex plus sign (@code{+?}) @subentry regexp operator
+@item @code{+?}
+Shortest match or non-greedy version of the @samp{+} operator.
+
 @cindex @code{?} (question mark) @subentry regexp operator
 @cindex question mark (@code{?}) @subentry regexp operator
 @item @code{?}
 This symbol is similar to @samp{*}, except that the preceding expression can be
 matched either once or not at all.  For example, @samp{fe?d}
 matches @samp{fed} and @samp{fd}, but nothing else.
+
+@cindex @code{??} (plus sign) @subentry regexp operator
+@cindex plus sign (@code{??}) @subentry regexp operator
+@item @code{??}
+Shortest match or non-greedy version of the @samp{?} operator.
 
 @cindex @code{@{@}} (braces) @subentry regexp operator
 @cindex braces (@code{@{@}}) @subentry regexp operator
@@ -5964,6 +5953,13 @@ Matches @samp{whhhy}, @samp{whhhhy}, or @samp{whhhhhy} only.
 @item wh@{2,@}y
 Matches @samp{whhy}, @samp{whhhy}, and so on.
 @end table
+
+@cindex @code{@{@}?} (braces) @subentry regexp operator
+@cindex braces (@code{@{@}?}) @subentry regexp operator
+@item @code{@{}@var{n}@code{@}?}
+@itemx @code{@{}@var{n}@code{,@}?}
+@itemx @code{@{}@var{n}@code{,}@var{m}@code{@}?}
+Shortest match or non-greedy versions of the @samp{@{@}} operators.
 @end table
 
 @cindex precedence @subentry regexp operators
@@ -6083,6 +6079,158 @@ be used in portable programs anyway.
 
 @noindent
 This same caveat applies to @command{gawk}.
+
+@node Non-greedy operators
+@subsection Shortest Match, or ``Non-greedy'' Regexp Operators
+
+Traditionally, regexps have always matched the leftmost, longest
+sequence of characters.  For example, given the text @samp{abxxxcd},
+the regexp @samp{x+} could match one, two, or all three @samp{x} characters.
+By defining a regexp to match the longest possible sequence, we know that
+@samp{x+} will match all three @samp{x}s.  Such behavior may
+be termed @dfn{greedy}, since a regexp will match as many characters
+as possible.
+
+The Perl language introduced ``non-greedy,'' or shortest-match operators.
+In the above example, @samp{x+} would only match a single @samp{x}.
+
+The 2024 POSIX standard introduced shortest-match operators into POSIX
+EREs.  Syntactically, you create a shortest-match operator by appending
+a @samp{?} to one of the traditional regexp operators: @samp{*}, @samp{+},
+@samp{?}, or @samp{@{@}}.
+
+The shortest-match operators don't always match what you might think would
+be the smallest sequence of characters, since the general, leftmost-longest
+rule still applies to the overall regexp.
+
+To illustrate the differences, we use a program named @file{shortest-match.awk}.
+This program takes several strings, and replaces the text matching a given
+pattern with a single @samp{X}.  The program uses a number of @command{gawk}-specific
+features which haven't yet been described. We therefore delay presenting the
+code until @ref{Shortest match program}.
+
+For each string, the program prints the following:
+
+@itemize @bullet
+@item
+The original string, in quotes.
+
+@item
+The pattern used with a shortest match operator and the result, indented.
+
+@item
+Further indented is a list of the start and lengths of the submatches.
+Submatch zero is the whole string, submatch one is the first
+parenthesized expression, and so on.
+
+@item
+The pattern used with a regular match operator and the result, indented.
+
+@item
+The same start plus length information for submatches of
+the long pattern.
+@end itemize
+
+Here is the output, with commentary:
+
+@example
+"aaaxxxzzz"
+    shortpat: /x+?/, result: "aaaXxxzzz"
+        0: (s: 4, l: 1) -> "x"
+    longpat: /x+/, result: "aaaXzzz"
+        0: (s: 4, l: 3) -> "xxx"
+@end example
+
+@noindent
+For the shortest match, only one @samp{x} is replaced.
+For the longest match, every @samp{x} is replaced.
+This is pretty straightforward.
+
+@example
+"aaaxxxyzzz"
+    shortpat: /x+?y/, result: "aaaXzzz"
+        0: (s: 4, l: 4) -> "xxxy"
+    longpat: /x+y/, result: "aaaXzzz"
+        0: (s: 4, l: 4) -> "xxxy"
+@end example
+
+@noindent
+In this case, the result is the same, since the longest
+possible string of characters is matched.
+
+@example
+"aaaxxxxxxxxxxxxxxxxzzz"
+    shortpat: /(x+?)(x+)(x+?)(x+)/, result: "aaaXzzz"
+        0: (s: 4, l: 16) -> "xxxxxxxxxxxxxxxx"
+        1: (s: 4, l: 1) -> "x"
+        2: (s: 5, l: 13) -> "xxxxxxxxxxxxx"
+        3: (s: 18, l: 1) -> "x"
+        4: (s: 19, l: 1) -> "x"
+    longpat: /(x+)(x+)(x+)(x+)/, result: "aaaXzzz"
+        0: (s: 4, l: 16) -> "xxxxxxxxxxxxxxxx"
+        1: (s: 4, l: 13) -> "xxxxxxxxxxxxx"
+        2: (s: 17, l: 1) -> "x"
+        3: (s: 18, l: 1) -> "x"
+        4: (s: 19, l: 1) -> "x"
+@end example
+
+@noindent
+This case is more interesting.
+The same total amount of text is matched for both patterns.
+However, the text matched by the subexpressions differs
+between the two cases. In the longest-match case, the 
+longest possible subexpressions match first.
+
+@example
+"aaaxyxxyxxyxzzz"
+    shortpat: /((x+)(y+?)(x+))+/, result: "aaaXyxxyxzzz"
+        0: (s: 4, l: 4) -> "xyxx"
+        1: (s: 4, l: 4) -> "xyxx"
+        2: (s: 4, l: 1) -> "x"
+        3: (s: 5, l: 1) -> "y"
+        4: (s: 6, l: 2) -> "xx"
+    longpat: /((x+)(y+)(x+))+/, result: "aaaXzzz"
+        0: (s: 4, l: 9) -> "xyxxyxxyx"
+        1: (s: 10, l: 3) -> "xyx"
+        2: (s: 10, l: 1) -> "x"
+        3: (s: 11, l: 1) -> "y"
+        4: (s: 12, l: 1) -> "x"
+@end example
+
+@noindent
+This case needs careful examination. There is a @samp{+} on the outside,
+meaning that the total inner expression may match multiple times.
+For the longest-match expression, that indeed happens. The subexpressions
+two through four have the start and length values for the last occasion
+where the inner expression matched.  The shortest-match expression
+only matched the inner expression once.
+
+@example
+"aaaxyxxyxxyxzzz"
+    shortpat: /((x+)(y+?)(x+))@{2@}/, result: "aaaXyxzzz"
+        0: (s: 4, l: 7) -> "xyxxyxx"
+        1: (s: 7, l: 4) -> "xyxx"
+        2: (s: 7, l: 1) -> "x"
+        3: (s: 8, l: 1) -> "y"
+        4: (s: 9, l: 2) -> "xx"
+    longpat: /((x+)(y+)(x+))@{2@}/, result: "aaaXyxzzz"
+        0: (s: 4, l: 7) -> "xyxxyxx"
+        1: (s: 7, l: 4) -> "xyxx"
+        2: (s: 7, l: 1) -> "x"
+        3: (s: 8, l: 1) -> "y"
+        4: (s: 9, l: 2) -> "xx"
+@end example
+
+@noindent
+Here, the results are identical; both the nature of the string
+to be matched and the POSIX longest-leftmost rule, cause this to happen.
+
+@c FIXME: Update this when the GNU matchers are finally gone.
+The MinRX regular expression matching engine, which is @command{gawk}'s
+default matcher (@pxref{Choosing Matchers}), supports the shortest-match
+operators.  The older GNU matchers do not.  Also, when invoked with the
+@option{--traditional} option, shortest-match operators are not supported,
+since traditional @command{awk} does not have these operators.
 
 @node Bracket Expressions
 @section Using Bracket Expressions
@@ -6429,7 +6577,7 @@ occur often in practice, but it's worth noting for future reference.
 @cindex word, regexp definition of
 GNU software that deals with regular expressions provides a number of
 additional regexp operators.  These operators are described in this
-@value{SECTION} and are specific to @command{gawk};
+section and are specific to @command{gawk};
 they are not available in other @command{awk} implementations.
 Most of the additional operators deal with word matching.
 For our purposes, a @dfn{word} is a sequence of one or more letters, digits,
@@ -6708,6 +6856,46 @@ The value of @code{IGNORECASE} has no effect if @command{gawk} is in
 compatibility mode (@pxref{Options}).
 Case is always significant in compatibility mode.
 
+@node Choosing Matchers
+@section Selecting the Regexp Matching Engine
+
+Release 5.4.0 of @command{gawk} introduced a new
+regular expression matching engine, named
+@uref{https://github.com/mikehaertel/minrx, MinRX}.
+
+MinRX is fully compliant with the POSIX standard for Extended
+Regular Expressions (EREs), including the additional features needed
+by @command{awk} and @command{gawk}.  It is also a little stricter
+that the original matchers are
+in terms of accepting valid regular expression syntax when specifying
+a regexp.  (These restrictions apply to corner cases that should
+not come up in day-to-day use.)
+
+Previously, @command{gawk} used GNU @code{regex} and @code{dfa}
+from GNULIB. These matchers are fast and generally robust, albeit not
+fully POSIX compliant.  MinRX replaces both of them.
+
+Because regular expression matching is such a fundamental part of what
+@command{awk} programs do, introducing a new regular expression engine
+has some risk associated with it.  To alleviate the risk, for the
+term of one major release, @command{gawk} continues to provide access
+to the original regexp matchers should that be needed.
+
+@cindex environment variables @subentry @env{GAWK_GNU_MATCHERS}
+If the environment variable @env{GAWK_GNU_MATCHERS} exists, then
+@command{gawk} switches to using GNU @code{regex} and @code{dfa},
+as previously.  Otherwise, the MinRX matcher is the default and
+that is what it uses.
+
+Should you find a need to switch from MinRX to the original matchers,
+@emph{please} submit a bug report describing what did not work
+(@pxref{Bugs}).  Doing so is very important, as it will help the
+maintainers and the MinRX author fix any issues that are found.
+
+After one major release, the old matchers, and the use of the
+@env{GAWK_GNU_MATCHERS} environment variable, will be removed
+from @command{gawk}.
+
 @node Regexp Summary
 @section Summary
 
@@ -6830,7 +7018,7 @@ This mechanism is explained in greater detail shortly.
 
 @quotation NOTE
 When @command{gawk} is invoked with the @option{--csv} option, nothing
-in this @value{SECTION} applies. @xref{Comma Separated Fields}, for the
+in this section applies. @xref{Comma Separated Fields}, for the
 details.
 @end quotation
 
@@ -7009,7 +7197,7 @@ sets the variable @code{RT} to the text in the input that matched
 When using @command{gawk}, the value of @code{RS} is not limited to a
 one-character string.  If it contains more than one character, it is
 treated as a regular expression
-(@pxref{Regexp}). @value{COMMONEXT}
+(@pxref{Regexp}). (c.e.)
 In general, each record
 ends at the next string that matches the regular expression; the next
 record starts at the end of the matching string.  This general rule is
@@ -7602,7 +7790,7 @@ rules.
 
 @cindex regular expressions @subentry as field separators
 @cindex field separator @subentry regular expression as
-The previous @value{SUBSECTION}
+The previous subsection
 discussed the use of single characters or simple strings as the
 value of @code{FS}.
 More generally, the value of @code{FS} may be a string containing any
@@ -7720,7 +7908,7 @@ empty string; field splitting does not.  Thus, for example @samp{FS =
 @cindex fields @subentry single-character
 There are times when you may want to examine each character
 of a record separately.  This can be done in @command{gawk} by
-simply assigning the null string (@code{""}) to @code{FS}. @value{COMMONEXT}
+simply assigning the null string (@code{""}) to @code{FS}. (c.e.)
 In this case,
 each individual character in the record becomes a separate field.
 For example:
@@ -7943,6 +8131,7 @@ awk -F: '$5 == ""' /etc/passwd
 @node Full Line Fields
 @subsection Making the Full Line Be a Single Field
 
+@cindex Schorr, Andrew
 Occasionally, it's useful to treat the whole input line as a
 single field.  This can be done easily and portably simply by
 setting @code{FS} to @code{"\n"} (a newline):@footnote{Thanks to
@@ -8074,13 +8263,13 @@ will take effect.
 @cindex advanced features @subentry fixed-width data
 
 @c O'Reilly doesn't like it as a note the first thing in the section.
-This @value{SECTION} discusses an advanced
+This section discusses an advanced
 feature of @command{gawk}.  If you are a novice @command{awk} user,
 you might want to skip it on the first reading.
 
 @command{gawk} provides a facility for dealing with fixed-width fields
 with no distinctive field separator. We discuss this feature in
-the following @value{SUBSECTION}s.
+the following subsections.
 
 @menu
 * Fixed width data::            Processing fixed-width data.
@@ -8280,7 +8469,7 @@ four, and @code{$4} has the value @code{"ddd"}.
 @end menu
 
 @c O'Reilly doesn't like it as a note the first thing in the section.
-This @value{SECTION} discusses an advanced
+This section discusses an advanced
 feature of @command{gawk}.  If you are a novice @command{awk} user,
 you might want to skip it on the first reading.
 
@@ -8339,6 +8528,14 @@ FPAT = "([^,]*)|(\"[^\"]+\")"
 Putting this to use, here is a simple program to parse the data:
 
 @example
+@ignore
+@c file eg/misc/simple-csv.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @c file eg/misc/simple-csv.awk
 @group
 BEGIN @{
@@ -8411,8 +8608,16 @@ fields, and finally prints the data as tab-separated values.
 The latter is accomplished by setting @code{OFS} to a TAB character.
 
 @example
+@ignore
 @c file eg/misc/quoted-csv.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @group
+@c file eg/misc/quoted-csv.awk
 BEGIN @{
     FPAT = "([^,]*)|(\"([^\"]|\"\")+\")"
     OFS = "\t"    # Print tab-separated values
@@ -8428,7 +8633,7 @@ BEGIN @{
             gsub(/""/, "\"", $i)    # Convert "" to "
         @}
     @}
-    $1 = $1	# force rebuild of the record
+    $1 = $1    # force rebuild of the record
     print
 @}
 @end group
@@ -8439,12 +8644,13 @@ When run, it produces:
 
 @example
 $ @kbd{gawk -f quoted-csv.awk sample.csv}
-@print{} 1	2	3
-@print{} p	q,r	s
-@print{} p	q"r	s
-@print{} p	q,"r	s
-@print{} p		s
-@print{} p		s
+@print{} 1       2       3
+@print{} p       q,r     s
+@print{} p       q"r     s
+@print{} p       q,"r    s
+@print{} p               s
+@print{} p               s
+
 @end example
 
 Some programs export CSV data that contain @emph{embedded newlines} between
@@ -9193,7 +9399,7 @@ the normal manner, thus changing the values of @code{$0}, of the other fields,
 and of @code{NF} and @code{RT}.
 
 Coprocesses are an advanced feature. They are discussed here only because
-this is the @value{SECTION} on @code{getline}.
+this is the section on @code{getline}.
 @xref{Two-way I/O},
 where coprocesses are discussed in more detail.
 
@@ -9212,7 +9418,7 @@ However, @code{RT} is set.
 
 @ifinfo
 Coprocesses are an advanced feature. They are discussed here only because
-this is the @value{SECTION} on @code{getline}.
+this is the section on @code{getline}.
 @xref{Two-way I/O},
 where coprocesses are discussed in more detail.
 @end ifinfo
@@ -9267,7 +9473,7 @@ trying to accomplish.
 
 @item
 @ifdocbook
-The next @value{SECTION}
+The next section
 @end ifdocbook
 @ifnotdocbook
 @ref{Getline Summary},
@@ -9373,7 +9579,7 @@ Note: for each variant, @command{gawk} sets the @code{RT} predefined variable.
 @cindex timeout, reading input
 
 @cindex differences in @command{awk} and @command{gawk} @subentry read timeouts
-This @value{SECTION} describes a feature that is specific to @command{gawk}.
+This section describes a feature that is specific to @command{gawk}.
 
 You may specify a timeout in milliseconds for reading input from the keyboard,
 a pipe, or two-way communication, including TCP/IP sockets. This can be done
@@ -9485,7 +9691,7 @@ indefinitely until some other process opens it for writing.
 @cindex retrying input
 
 @cindex differences in @command{awk} and @command{gawk} @subentry retrying input
-This @value{SECTION} describes a feature that is specific to @command{gawk}.
+This section describes a feature that is specific to @command{gawk}.
 
 When @command{gawk} encounters an error while reading input, by
 default @code{getline} returns @minus{}1, and subsequent attempts to
@@ -9647,7 +9853,7 @@ For printing with specifications, you need the @code{printf} statement
 
 @cindex @code{print} statement
 @cindex @code{printf} statement
-Besides basic and formatted printing, this @value{CHAPTER}
+Besides basic and formatted printing, this chapter
 also covers I/O redirections to files and pipes, introduces
 the special @value{FN}s that @command{gawk} processes internally,
 and discusses the @code{close()} built-in function.
@@ -9933,7 +10139,7 @@ More detail on how @command{awk} converts numeric values into
 strings is provided in @ref{Strings And Numbers}. In particular, for
 @code{print}, @command{awk} uses the value of @code{OFMT} instead of
 that of @code{CONVFMT}, but otherwise behaves exactly the same
-as described in that @value{SECTION}.
+as described in that section.
 
 @noindent
 @cindex dark corner @subentry @code{OFMT} variable
@@ -10042,8 +10248,8 @@ It's use is thus highly nonportable!
 
 Furthermore, these formats are not available on any system where the
 underlying C library @code{printf()} function does not support them. As
-of this writing, among current systems, only OpenVMS is known to not
-support them.
+of this writing, among current systems, only older OpenVMS versions are known
+to not support them.
 @end quotation
 
 @item @code{%c}
@@ -10088,7 +10294,7 @@ printf "%4.3e\n", 1950
 prints @samp{1.950e+03}, with a total of four significant figures, three of
 which follow the decimal point.
 (The @samp{4.3} represents two modifiers,
-discussed in the next @value{SUBSECTION}.)
+discussed in the next subsection.)
 @samp{%E} uses @samp{E} instead of @samp{e} in the output.
 
 @item @code{%f}
@@ -10103,7 +10309,7 @@ printf "%4.3f", 1950
 prints @samp{1950.000}, with a minimum of four significant figures, three of
 which follow the decimal point.
 (The @samp{4.3} represents two modifiers,
-discussed in the next @value{SUBSECTION}.)
+discussed in the next subsection.)
 
 On systems supporting IEEE 754 floating-point format, values
 representing negative
@@ -11147,7 +11353,7 @@ when closing a pipe.
 @cindex @code{PROCINFO} array @subentry not flushing pipe buffers
 @cindex pipe output, speeding up
 
-This @value{SECTION} describes a @command{gawk}-specific feature.
+This section describes a @command{gawk}-specific feature.
 
 Normally, when you send data down a pipeline to a command with
 @code{print} or @code{printf}, @command{gawk} @dfn{flushes} the
@@ -11193,7 +11399,7 @@ your programs, so exercise caution.
 @cindex output, nonfatal
 @cindex nonfatal output
 
-This @value{SECTION} describes a @command{gawk}-specific feature.
+This section describes a @command{gawk}-specific feature.
 
 In standard @command{awk}, output with @code{print} or @code{printf}
 to a nonexistent file, or some other I/O error (such as filling up the
@@ -11357,7 +11563,7 @@ combinations of these with various operators.
 @section Constants, Variables, and Conversions
 
 Expressions are built up from values and the operations performed
-upon them. This @value{SECTION} describes the elementary objects
+upon them. This section describes the elementary objects
 that provide the values used in expressions.
 
 @menu
@@ -11513,7 +11719,6 @@ hexadecimal is 1 times 16 plus 1, which equals 17 in decimal.
 
 Just by looking at plain @samp{11}, you can't tell what base it's in.
 So, in C, C++, and other languages derived from C,
-@c such as PERL, but we won't mention that....
 there is a special notation to signify the base.
 Octal numbers start with a leading @samp{0},
 and hexadecimal numbers start with a leading @samp{0x} or @samp{0X}:
@@ -11568,6 +11773,32 @@ $ @kbd{gawk 'BEGIN @{ print "021 is", 021 ; print 018 @}'}
 @print{} 18
 @end example
 
+Hexadecimal integer constants have been part of the C language
+since the beginning.  The C99 standard added support for
+hexadecimal floating-point values.  This is
+a floating point number of the form
+[@code{-}]@code{0x@var{h}}[@code{.@var{hhhh}}]@code{p+-@var{dd}}.
+The @samp{p} introduces the exponent, and is @emph{required}.
+The radix point and following digits are optional.
+As with integer hexadecimal constants, both @samp{0x} and @samp{0X}
+may be used, and case in the letters @samp{a} through @samp{f}
+does not matter.
+
+Beginning with version 5.4.0, @command{gawk} supports hexadecimal
+floating point values, as constants in @command{awk} program source
+code, with the @code{strtonum()} built-in function, and with the
+@option{--non-decimal-data} command-line option.
+Here is an example:
+
+@example
+$ @kbd{gawk 'BEGIN @{ print 0xdeadbeefp-1 @}'}
+@print{} 1.86796e+09
+@end example
+
+For this to work correctly, the version of @code{strtod()} in the
+system's underlying C library must understand such constants.
+On modern systems this isn't a problem.
+
 @cindex compatibility mode (@command{gawk}) @subentry octal numbers
 @cindex compatibility mode (@command{gawk}) @subentry hexadecimal numbers
 Octal and hexadecimal source code constants are a @command{gawk} extension.
@@ -11611,7 +11842,7 @@ but could be more complex expressions).
 
 Regular expression constants consist of text describing
 a regular expression enclosed in slashes (such as @code{/the +answer/}).
-This @value{SECTION} describes how such constants work in
+This section describes how such constants work in
 POSIX @command{awk} and @command{gawk}, and then goes on to describe
 @dfn{strongly typed regexp constants}, which are a @command{gawk} extension.
 
@@ -11737,9 +11968,9 @@ this way is probably not what was intended.
 @node Strong Regexp Constants
 @subsubsection Strongly Typed Regexp Constants
 
-This @value{SECTION} describes a @command{gawk}-specific feature.
+This section describes a @command{gawk}-specific feature.
 
-As we saw in the previous @value{SECTION},
+As we saw in the previous section,
 regexp constants (@code{/@dots{}/}) hold a strange position in the
 @command{awk} language. In most contexts, they act like an expression:
 @samp{$0 ~ /@dots{}/}. In other contexts, they denote only a regexp to
@@ -11993,7 +12224,7 @@ We mention them here only for completeness.
 
 Number-to-string and string-to-number conversion are generally
 straightforward.  There can be subtleties to be aware of;
-this @value{SECTION} discusses this important facet of @command{awk}.
+this section discusses this important facet of @command{awk}.
 
 @menu
 * Strings And Numbers::         How @command{awk} Converts Between Strings And
@@ -12169,7 +12400,7 @@ are presented in @ref{POSIX Floating Point Problems}.
 @node All Operators
 @section Operators: Doing Something with Values
 
-This @value{SECTION} introduces the @dfn{operators} that make use
+This section introduces the @dfn{operators} that make use
 of the values provided by constants and variables.
 
 @menu
@@ -12229,7 +12460,7 @@ in order from the highest precedence to the lowest:
 @itemx @var{x} ** @var{y}
 Exponentiation; @var{x} raised to the @var{y} power.  @samp{2 ^ 3} has
 the value eight; the character sequence @samp{**} is equivalent to
-@samp{^}. @value{COMMONEXT}
+@samp{^}. (c.e.)
 
 @item - @var{x}
 Negation.
@@ -12656,7 +12887,7 @@ to a number.
 @cindex @command{awk} @subentry language, POSIX version
 @cindex POSIX @command{awk}
 @item @var{lvalue} @code{^=} @var{power} @tab Raise @var{lvalue} to the power @var{power}.
-@item @var{lvalue} @code{**=} @var{power} @tab Raise @var{lvalue} to the power @var{power}. @value{COMMONEXT}
+@item @var{lvalue} @code{**=} @var{power} @tab Raise @var{lvalue} to the power @var{power}. (c.e.)
 @end multitable
 @end float
 
@@ -12839,7 +13070,7 @@ You should avoid such things in your own programs.
 
 In certain contexts, expression values also serve as ``truth values''; i.e.,
 they determine what should happen next as the program runs. This
-@value{SECTION} describes how @command{awk} defines ``true'' and ``false''
+section describes how @command{awk} defines ``true'' and ``false''
 and how values are compared.
 
 @menu
@@ -14052,7 +14283,7 @@ program, and occasionally the format for data read as input.
 @cindex patterns
 
 As you have already seen, each @command{awk} statement consists of
-a pattern with an associated action.  This @value{CHAPTER} describes how
+a pattern with an associated action.  This chapter describes how
 you build patterns and actions, what kinds of things you can do within
 actions, and @command{awk}'s predefined variables.
 
@@ -14497,7 +14728,7 @@ are not valid in an @code{END} rule, because all the input has been read.
 @cindex @code{ENDFILE} pattern
 @cindex differences in @command{awk} and @command{gawk} @subentry @code{BEGINFILE}/@code{ENDFILE} patterns
 
-This @value{SECTION} describes a @command{gawk}-specific feature.
+This section describes a @command{gawk}-specific feature.
 
 Two special kinds of rule, @code{BEGINFILE} and @code{ENDFILE}, give
 you ``hooks'' into @command{gawk}'s command-line file processing loop.
@@ -14510,13 +14741,13 @@ As with the @code{BEGIN} and @code{END} rules
 @end ifnotdocbook
 @end ifnottex
 @iftex
-(see the previous @value{SECTION}),
+(see the previous section),
 @end iftex
 @iflatex
-(see the previous @value{SECTION}),
+(see the previous section),
 @end iflatex
 @ifdocbook
-(see the previous @value{SECTION}),
+(see the previous section),
 @end ifdocbook
 @code{BEGINFILE} rules in a program execute in the order they are
 read by @command{gawk}. Similarly, all @code{ENDFILE} rules also execute in
@@ -15067,8 +15298,9 @@ for more information on this version of the @code{for} loop.
 @cindex @code{switch} statement
 @cindex @code{case} keyword
 @cindex @code{default} keyword
+@cindex @code{break} keyword
 
-This @value{SECTION} describes a @command{gawk}-specific feature.
+This section describes a @command{gawk}-specific feature.
 If @command{gawk} is in compatibility mode (@pxref{Options}),
 it is not available.
 
@@ -15141,7 +15373,12 @@ described in @ref{Getopt Function}.)
 @cindex loops @subentry exiting
 @cindex loops @subentry @code{break} statement and
 
-The @code{break} statement jumps out of the innermost @code{for},
+The @code{break} statement serves two purposes.
+One purpose is to break out of the
+@code{switch} statement.
+This was discussed in @ref{Switch Statement}.
+
+The other purpose is that it jumps out of the innermost @code{for},
 @code{while}, or @code{do} loop that encloses it.  The following example
 finds the smallest divisor of any integer, and also identifies prime
 numbers:
@@ -15193,9 +15430,9 @@ an @code{if}:
 @}
 @end example
 
-The @code{break} statement is also used to break out of the
-@code{switch} statement.
-This is discussed in @ref{Switch Statement}.
+Note that @code{break} breaks out of only the innermost
+enclosing statement. Thus a @code{break} inside a @code{switch} statement 
+inside a loop only breaks out of the @code{switch}.
 
 @c @cindex @code{break}, outside of loops
 @c @cindex historical features
@@ -15277,7 +15514,7 @@ statement outside a loop the same way they treated a @code{break}
 statement outside a loop: as if it were a @code{next}
 statement
 @ifset FOR_PRINT
-(discussed in the following @value{SECTION}).
+(discussed in the following section).
 @end ifset
 @ifclear FOR_PRINT
 (@pxref{Next Statement}).
@@ -15507,8 +15744,8 @@ automatically by @command{awk}, so that they carry information from the
 internal workings of @command{awk} to your program.
 
 @cindex @command{gawk} @subentry predefined variables and
-This @value{SECTION} documents all of @command{gawk}'s predefined variables,
-most of which are also documented in the @value{CHAPTER}s describing
+This section documents all of @command{gawk}'s predefined variables,
+most of which are also documented in the chapters describing
 their areas of activity.
 
 @menu
@@ -15921,7 +16158,7 @@ The number of fields in the current input record.
 @code{NF} is set each time a new record is read, when a new field is
 created, or when @code{$0} changes (@pxref{Fields}).
 
-Unlike most of the variables described in this @value{SUBSECTION},
+Unlike most of the variables described in this subsection,
 assigning a value to @code{NF} has the potential to affect
 @command{awk}'s internal workings.  In particular, assignments
 to @code{NF} can be used to create fields in or remove fields from the
@@ -16543,12 +16780,12 @@ An @dfn{array} is a table of values called @dfn{elements}.  The
 elements of an array are distinguished by their @dfn{indices}.  Indices
 may be either numbers or strings.
 
-This @value{CHAPTER} describes how arrays work in @command{awk},
+This chapter describes how arrays work in @command{awk},
 how to use array elements, how to scan through every element in an array,
 and how to remove array elements.
 It also describes how @command{awk} simulates multidimensional
 arrays, as well as some of the less obvious points about array usage.
-The @value{CHAPTER} moves on to discuss @command{gawk}'s facility
+The chapter moves on to discuss @command{gawk}'s facility
 for sorting arrays, and ends with a brief description of @command{gawk}'s
 ability to support true arrays of arrays.
 
@@ -16568,7 +16805,7 @@ ability to support true arrays of arrays.
 @node Array Basics
 @section The Basics of Arrays
 
-This @value{SECTION} presents the basics: working with elements
+This section presents the basics: working with elements
 in arrays one at a time, and traversing all of the elements in
 an array.
 
@@ -16989,6 +17226,14 @@ confused upon encountering repeated numbers, gaps, or lines that don't
 begin with a number:
 
 @example
+@ignore
+@c file eg/misc/arrayorder.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @c file eg/misc/arrayorder.awk
 @{
     if ($1 > max)
@@ -17175,7 +17420,7 @@ $ @kbd{nawk -f loopcheck.awk}
 @node Controlling Scanning
 @subsection Using Predefined Array Scanning Orders with @command{gawk}
 
-This @value{SUBSECTION} describes a feature that is specific to @command{gawk}.
+This subsection describes a feature that is specific to @command{gawk}.
 
 By default, when a @code{for} loop traverses an array, the order
 is undefined, meaning that the @command{awk} implementation
@@ -17541,8 +17786,6 @@ However, if @option{--lint} is provided on the command line
 @command{gawk} issues a warning message when an element that
 is not in the array is deleted.
 
-@cindex common extensions @subentry @code{delete} to delete entire arrays
-@cindex extensions @subentry common @subentry @code{delete} to delete entire arrays
 @cindex arrays @subentry deleting entire contents
 @cindex deleting @subentry entire arrays
 @cindex @code{delete} @var{array}
@@ -17967,7 +18210,7 @@ element is itself a subarray.
 
 @cindex functions @subentry built-in
 @cindex built-in functions
-This @value{CHAPTER} describes @command{awk}'s built-in functions,
+This chapter describes @command{awk}'s built-in functions,
 which fall into three categories: numeric, string, and I/O.
 @command{gawk} provides additional groups of functions
 to work with values that represent time, do
@@ -17976,7 +18219,7 @@ provide type information, and internationalize and localize programs.
 
 Besides the built-in functions, @command{awk} has provisions for
 writing new functions that the rest of a program can use.
-The second half of this @value{CHAPTER} describes these
+The second half of this chapter describes these
 @dfn{user-defined} functions.
 Finally, we explore indirect function calls, a @command{gawk}-specific
 extension that lets you determine at runtime what function is to
@@ -17995,8 +18238,8 @@ be called.
 @section Built-in Functions
 
 @dfn{Built-in} functions are always available for your @command{awk}
-program to call.  This @value{SECTION} defines all the built-in functions
-in @command{awk}; some of these are mentioned in other @value{SECTION}s
+program to call.  This section defines all the built-in functions
+in @command{awk}; some of these are mentioned in other sections
 but are summarized here for your convenience.
 
 @menu
@@ -18269,7 +18512,7 @@ implementations.
 @subsection String-Manipulation Functions
 @cindex string-manipulation functions
 
-The functions in this @value{SECTION} look at or change the text of one
+The functions in this section look at or change the text of one
 or more strings.
 
 @command{gawk} understands locales (@pxref{Locales}) and does all
@@ -18539,7 +18782,8 @@ always supply the parentheses.
 @end quotation
 
 @cindex dark corner @subentry @code{length()} function
-If @code{length()} is called with a variable that has not been used,
+For historical compatibility with Unix @command{awk},
+if @code{length()} is called with a variable that has not been used,
 @command{gawk} forces the variable to be a scalar.  Other
 implementations of @command{awk} leave the variable without a type.
 @value{DARKCORNER}
@@ -18559,22 +18803,17 @@ If @option{--lint} has
 been specified on the command line, @command{gawk} issues a
 warning about this.
 
-@cindex common extensions @subentry @code{length()} applied to an array
-@cindex extensions @subentry common @subentry @code{length()} applied to an array
-@cindex differences in @command{awk} and @command{gawk} @subentry @code{length()} function
 @cindex number of array elements
 @cindex arrays @subentry number of elements
 With @command{gawk} and several other @command{awk} implementations, when given an
 array argument, the @code{length()} function returns the number of elements
-in the array. @value{COMMONEXT}
+in the array.
 This is less useful than it might seem at first, as the
 array is not guaranteed to be indexed from one to the number of elements
 in it.
-If @option{--lint} is provided on the command line
-(@pxref{Options}),
-@command{gawk} warns that passing an array argument is not portable.
-If @option{--posix} is supplied, using an array argument is a fatal error
-(@pxref{Arrays}).
+
+Applying @code{length()} to an array was standardized by POSIX in 2024.
+Thus this usage should become more portable over time.
 
 @item @code{match(@var{string}, @var{regexp}} [@code{, @var{array}}]@code{)}
 @cindexawkfunc{match}
@@ -18612,6 +18851,14 @@ length in characters of the matched substring.  If no match is found,
 For example:
 
 @example
+@ignore
+@c file eg/misc/findpat.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @c file eg/misc/findpat.awk
 @{
     if ($1 == "FIND")
@@ -18778,6 +19025,8 @@ described in @ref{Comma Separated Fields}.  With three and four arguments,
 no sense, since each element of @var{seps} would simply consist of a
 string containing a comma.
 
+@cindex common extensions @subentry @code{split()} with null string separator
+@cindex extensions @subentry common @subentry @code{split()} with null string separator
 @cindex differences in @command{awk} and @command{gawk} @subentry @code{split()} function
 As with input field-splitting, when the value of @var{fieldsep} is
 @w{@code{" "}}, leading and trailing whitespace is ignored in values assigned to
@@ -18786,7 +19035,7 @@ the elements of
 are separated by runs of whitespace.
 Also, as with input field splitting, if @var{fieldsep} is the null string, each
 individual character in the string is split into its own array element.
-@value{COMMONEXT}
+(c.e.)
 Additionally, if @var{fieldsep} is a single-character string, that string acts
 as the separator, even if its value is a regular expression metacharacter.
 
@@ -19355,7 +19604,7 @@ that had been its behavior for many years.
 When version 4.0.0 was released, the @command{gawk} maintainer
 made the POSIX rules the default, breaking well over a decade's worth
 of backward compatibility.@footnote{This was rather naive of him, despite
-there being a note in this @value{SECTION} indicating that the next major version
+there being a note in this section indicating that the next major version
 would move to the POSIX rules.} Needless to say, this was a bad idea,
 and as of version 4.0.1, @command{gawk} resumed its historical
 behavior, and only follows the POSIX rules when @option{--posix} is given.
@@ -19624,7 +19873,7 @@ value passed to the C @code{exit()} function is held in the high-order
 eight bits. The low-order bits indicate if the process was killed by a
 signal (bit 7) and if so, the guilty signal number (bits 0--6).
 
-Traditionally, @command{awk}'s @code{system()} function has simply
+In the past, @command{awk}'s @code{system()} function simply
 returned the exit status value divided by 256. In the normal case this
 gives the exit status but in the case of death-by-signal it yields
 a fractional floating-point value.@footnote{In private correspondence,
@@ -19639,7 +19888,6 @@ The return values are summarized in @ref{table-system-return-values}.
 @caption{Return values from @code{system()}}
 @multitable @columnfractions .40 .60
 @headitem Situation @tab Return value from @code{system()}
-@item @option{--traditional} @tab C @code{system()}'s value divided by 256
 @item @option{--posix} @tab C @code{system()}'s value
 @item Normal exit of command @tab Command's exit status
 @item Death by signal of command @tab 256 + number of murderous signal
@@ -20301,6 +20549,12 @@ Beginning with @command{gawk} version 4.2, negative
 operands are not allowed for any of these functions. A negative
 operand produces a fatal error.  See the sidebar
 ``Beware The Smoke and Mirrors!'' for more information as to why.
+
+Beginning with @command{gawk} version 5.4, if not in MPFR mode
+(@pxref{Arbitrary Precision Arithmetic}), shifting with @code{lshift()}
+or @code{rshift()} by as many or more bits than are available in the
+largest unsigned integer returns zero, instead of whatever the underlying
+C compiler might do.
 @end quotation
 
 Here is a user-defined function (@pxref{User-defined})
@@ -20310,6 +20564,14 @@ that illustrates the use of these functions:
 @cindex user-defined @subentry function @subentry @code{bits2str()}
 @cindex @file{testbits.awk} program
 @example
+@ignore
+@c file eg/lib/bits2str.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @group
 @c file eg/lib/bits2str.awk
 # bits2str --- turn an integer into readable ones and zeros
@@ -20411,7 +20673,7 @@ results of the @code{compl()}, @code{lshift()}, and @code{rshift()} functions.
 @cindex sidebar @subentry Beware The Smoke and Mirrors!
 @cartouche Beware The Smoke and Mirrors!
 
-It other languages, bitwise operations are performed on integer values,
+In other languages, bitwise operations are performed on integer values,
 not floating-point values.  As a general statement, such operations work
 best when performed on unsigned integers.
 
@@ -20721,7 +20983,7 @@ The act of a function calling itself is called @dfn{recursion}.
 All the built-in functions return a value to their caller.
 User-defined functions can do so also, using the @code{return} statement,
 which is described in detail in @ref{Return Statement}.
-Many of the subsequent examples in this @value{SECTION} use
+Many of the subsequent examples in this section use
 the @code{return} statement.
 
 @cindex common extensions @subentry @code{func} keyword
@@ -20731,7 +20993,7 @@ the @code{return} statement.
 @cindex POSIX @command{awk} @subentry @code{function} keyword in
 In many @command{awk} implementations, including @command{gawk},
 the keyword @code{function} may be
-abbreviated @code{func}. @value{COMMONEXT}
+abbreviated @code{func}. (c.e.)
 However, POSIX only specifies the use of
 the keyword @code{function}.  This actually has some practical implications.
 If @command{gawk} is in POSIX-compatibility mode
@@ -20859,6 +21121,16 @@ to create an @command{awk} version of @code{ctime()}:
 # ctime.awk
 #
 # awk version of C ctime(3) function
+@c endfile
+@ignore
+@c file eg/lib/ctime.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+@c endfile
+@end ignore
+@c file eg/lib/ctime.awk
 
 function ctime(ts,    format)
 @{
@@ -21538,7 +21810,7 @@ elements as function parameters.
 
 @c Contributed by John Naman <gawker@gmail.com>, October 2024
 
-This @value{SECTION} discusses some aspects of variable shadowing.
+This section discusses some aspects of variable shadowing.
 Feel free to skip it upon first reading.
 
 The ``shadowing'' concept is important to know for several reasons.
@@ -21601,7 +21873,7 @@ indirectly (@pxref{Indirect Calls}).
 @cindex pointers to functions
 @cindex differences in @command{awk} and @command{gawk} @subentry indirect function calls
 
-This @value{SECTION} describes an advanced, @command{gawk}-specific extension.
+This section describes an advanced, @command{gawk}-specific extension.
 
 Often, you may wish to defer the choice of function to call until runtime.
 For example, you may have different kinds of records, each of which
@@ -21674,6 +21946,10 @@ using indirect function calls:
 @c endfile
 @ignore
 @c file eg/prog/indirectcall.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # January 2009
@@ -21781,6 +22057,10 @@ We can do something similar using @command{gawk}, like this:
 @c endfile
 @ignore
 @c file eg/lib/quicksort.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # January 2009
@@ -22110,11 +22390,11 @@ of good programs leads to better writing.
 
 In fact, they felt this idea was so important that they placed this
 statement on the cover of their book.  Because we believe strongly
-that their statement is correct, this @value{CHAPTER} and @ref{Sample
+that their statement is correct, this chapter and @ref{Sample
 Programs}, provide a good-sized body of code for you to read and, we hope,
 to learn from.
 
-This @value{CHAPTER} presents a library of useful @command{awk} functions.
+This chapter presents a library of useful @command{awk} functions.
 Many of the sample programs presented later in this @value{DOCUMENT}
 use these functions.
 The functions are presented here in a progression from simple to complex.
@@ -22133,7 +22413,7 @@ and would like to contribute them to the @command{awk} user community, see
 @end ifclear
 
 @cindex portability @subentry example programs
-The programs in this @value{CHAPTER} and in
+The programs in this chapter and in
 @ref{Sample Programs},
 freely use @command{gawk}-specific features.
 Rewriting these programs for different implementations of @command{awk}
@@ -22212,7 +22492,7 @@ name like @code{i} or @code{j} is not a good choice, because user programs
 often use variable names like these for their own purposes.
 
 @cindex programming conventions @subentry private variable names
-The example programs shown in this @value{CHAPTER} all start the names of their
+The example programs shown in this chapter all start the names of their
 private variables with an underscore (@samp{_}).  Users generally don't use
 leading underscores in their variable names, so this convention immediately
 decreases the chances that the variable names will be accidentally shared
@@ -22273,7 +22553,7 @@ might have used array elements @code{@w{PW_data["inited"]}}, @code{@w{PW_data["t
 @code{@w{_pw_inited}}, @code{@w{_pw_awklib}}, @code{@w{_pw_total}},
 and @code{@w{_pw_count}}.
 
-The conventions presented in this @value{SECTION} are exactly
+The conventions presented in this section are exactly
 that: conventions. You are not required to write your programs this
 way---we merely recommend that you do so.
 
@@ -22285,7 +22565,7 @@ in detail in @ref{Namespaces}.
 @node General Functions
 @section General Programming
 
-This @value{SECTION} presents a number of functions that are of general
+This section presents a number of functions that are of general
 programming use.
 
 @menu
@@ -22316,18 +22596,21 @@ provides an implementation for other versions of @command{awk}:
 @example
 @c file eg/lib/strtonum.awk
 # mystrtonum --- convert string to number
-
 @c endfile
 @ignore
 @c file eg/lib/strtonum.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # February, 2004
 # Revised June, 2014
-
 @c endfile
 @end ignore
 @c file eg/lib/strtonum.awk
+
 function mystrtonum(str,        ret, n, i, k, c)
 @{
     if (str ~ /^0[0-7]*$/) @{
@@ -22461,17 +22744,20 @@ Following is the function:
 @example
 @c file eg/lib/assert.awk
 # assert --- assert that a condition is true. Otherwise, exit.
-
 @c endfile
 @ignore
 @c file eg/lib/assert.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May, 1993
-
 @c endfile
 @end ignore
 @c file eg/lib/assert.awk
+
 function assert(condition, string)
 @{
     if (! condition) @{
@@ -22569,6 +22855,10 @@ does unbiased rounding:
 @ignore
 @c file eg/lib/round.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # August, 1996
 @c endfile
@@ -22607,6 +22897,11 @@ function round(x,   ival, aval, fraction)
 @end group
 @end example
 
+A different, more compact implementation of this function is
+suggested by Jason C.@: Kwan in this
+@uref{https://mail.gnu.org/archive/html/bug-gawk/2026-02/msg00000.html, message}
+to the @EMAIL{bug-gawk@@gnu.org,bug-gawk at gnu.org} mailing list.
+
 @node Cliff Random Function
 @subsection The Cliff Random Number Generator
 @cindex random numbers @subentry Cliff
@@ -22628,6 +22923,10 @@ It is easily programmed, in less than 10 lines of @command{awk} code:
 @c endfile
 @ignore
 @c file eg/lib/cliff_rand.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # December 2000
@@ -22679,13 +22978,13 @@ reason to build them into the @command{awk} interpreter:
 @example
 @c file eg/lib/ord.awk
 # ord.awk --- do ord and chr
-
-# Global identifiers:
-#    _ord_:        numerical values indexed by characters
-#    _ord_init:    function to initialize _ord_
 @c endfile
 @ignore
 @c file eg/lib/ord.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # 16 January, 1992
@@ -22693,6 +22992,10 @@ reason to build them into the @command{awk} interpreter:
 @c endfile
 @end ignore
 @c file eg/lib/ord.awk
+
+# Global identifiers:
+#    _ord_:        numerical values indexed by characters
+#    _ord_init:    function to initialize _ord_
 
 BEGIN    @{ _ord_init() @}
 
@@ -22810,6 +23113,10 @@ assumption, as the array was likely created with @code{split()}
 @ignore
 @c file eg/lib/join.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
 @c endfile
@@ -22869,8 +23176,11 @@ time formatted in the same way as the @command{date} utility:
 @ignore
 @c file eg/lib/gettime.awk
 #
-# Arnold Robbins, arnold@@skeeve.com, Public Domain, May 1993
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
+# Arnold Robbins, arnold@@skeeve.com, Public Domain, May 1993
 @c endfile
 @end ignore
 @c file eg/lib/gettime.awk
@@ -22981,8 +23291,11 @@ reads the entire contents of the named file in one shot:
 @ignore
 @c file eg/lib/readfile.awk
 #
-# Original idea by Denis Shirokov, cosmogen@@gmail.com, April 2013
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
+# Original idea by Denis Shirokov, cosmogen@@gmail.com, April 2013
 @c endfile
 @end ignore
 @c file eg/lib/readfile.awk
@@ -23074,6 +23387,10 @@ does it.  @code{SINGLE} is the one-character string @code{"'"} and
 @ignore
 @c file eg/lib/shellquote.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Michael Brennan
 # brennan@@madronabluff.com
 # September 2014
@@ -23111,6 +23428,14 @@ employs the trick of converting a string value to user input by using the
 @cindex @code{isnumeric()} user-defined function
 @cindex user-defined @subentry function @subentry @code{isnumeric()}
 @example
+@ignore
+@c file eg/lib/isnumeric.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @c file eg/lib/isnumeric.awk
 # isnumeric --- check whether a value is numeric
 
@@ -23150,7 +23475,7 @@ On the other hand, it uses the @code{typeof()} function
 to process CSV data (@pxref{Comma Separated Fields}).
 
 But what if you have regular data that you want to output
-in CSV format?  This @value{SECTION} provides functions for
+in CSV format?  This section provides functions for
 doing that.
 
 The first function, @code{tocsv()}, takes an array of data
@@ -23169,6 +23494,10 @@ up the final CSV record and returns it.
 @c endfile
 @ignore
 @c file eg/lib/tocsv.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # April 2023
@@ -23229,7 +23558,7 @@ function tocsv_rec(sep,     i, fields)
 @cindex files @subentry managing
 @cindex libraries of @command{awk} functions @subentry managing @subentry data files
 @cindex functions @subentry library @subentry managing data files
-This @value{SECTION} presents functions that are useful for managing
+This section presents functions that are useful for managing
 command-line @value{DF}s.
 
 @menu
@@ -23326,6 +23655,10 @@ The following version solves the problem:
 @ignore
 @c file eg/lib/ftrans.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # November 1992
 @c endfile
@@ -23347,6 +23680,14 @@ END @{ endfile(_filename_) @}
 shows how this library function can be used and
 how it simplifies writing the main program.
 
+There is one small catch to how this program works.
+It relies on the action being executed for the first
+record in the file.  If you happen to process a zero-length
+file, @code{FNR} is never set, and @command{awk} just
+moves on to the next file in the argument list.
+If you're worried about this, you'll have to find a
+workaround.
+
 @cindex sidebar @subentry So Why Does @command{gawk} Have @code{BEGINFILE} and @code{ENDFILE}?
 @cartouche So Why Does @command{gawk} Have @code{BEGINFILE} and @code{ENDFILE}?
 
@@ -23362,6 +23703,11 @@ the main reason for @code{BEGINFILE} is to give you a ``hook'' to catch
 files that cannot be processed.  @code{ENDFILE} exists for symmetry,
 and because it provides an easy way to do per-file cleanup processing.
 For more information, refer to @ref{BEGINFILE/ENDFILE}.
+
+One might next ask, so what's the value in @file{ftrans.awk}?
+The answer is that it provides a @emph{portable} way to implement
+beginning-of-file and end-of-file handling.  This code should 
+work with any POSIX-compliant version of @command{awk}.
 @end cartouche
 
 @node Rewind Function
@@ -23387,6 +23733,10 @@ For lack of a better name, we'll call the function @code{rewind()}:
 @c endfile
 @ignore
 @c file eg/lib/rewind.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # September 2000
@@ -23473,6 +23823,10 @@ the following program to your @command{awk} program:
 @ignore
 @c file eg/lib/readable.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # October 2000
 # December 2010
@@ -23527,9 +23881,15 @@ the @value{FN} and the position in @code{ARGV} where it was found:
 @example
 @c file eg/lib/zerofile.awk
 # zerofile.awk --- library file to process empty input files
+#
+# user supplies zerofile() function
 @c endfile
 @ignore
 @c file eg/lib/zerofile.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # June 2003
@@ -23568,6 +23928,28 @@ the end of the command-line arguments.  Note that the test in the
 condition of the @code{for} loop uses the @samp{<=} operator,
 not @samp{<}.
 
+What if you're not using @command{gawk}?  You can write a separate
+@code{BEGIN} rule that loops over the files named in @code{ARGV}
+and attempts to read a record with @code{getline}.  If @code{getline}
+immediately returns zero (end of file), the file exists but is empty.
+You can then delete it from @code{ARGV}, issue a warning, or do
+anything else you think is appropriate.
+
+Also, we note that this library routine was written when @command{gawk}
+(like its maintainer) was considerably younger.  In modern versions,
+you could instead write it like this:
+
+@example
+ENDFILE @{
+    if (FNR == 0)
+            zerofile(FILENAME, ARGIND)
+@}
+@end example
+
+@cindex Schorr, Andrew
+@noindent
+(With thanks to Andrew Schorr.)
+
 @node Ignoring Assigns
 @subsection Treating Assignments as @value{FFN}s
 
@@ -23591,6 +23973,10 @@ a library file does the trick:
 @c endfile
 @ignore
 @c file eg/lib/noassign.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # October 1999
@@ -23771,6 +24157,10 @@ The discussion that follows walks through the code a bit at a time:
 @c endfile
 @ignore
 @c file eg/lib/getopt.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 #
@@ -24113,7 +24503,7 @@ numbers, and, if available, the user's supplementary group set.
 However, because these are numbers, they do not provide very useful
 information to the average user.  There needs to be some way to find the
 user information associated with the user and group ID numbers.  This
-@value{SECTION} presents a suite of functions for retrieving information from the
+section presents a suite of functions for retrieving information from the
 user database.  @xref{Group Functions}
 for a similar suite that retrieves information from the group database.
 
@@ -24280,6 +24670,10 @@ functions of the same names:
 @c endfile
 @ignore
 @c file eg/lib/passwdawk.in
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
@@ -24623,6 +25017,10 @@ There are several, modeled after the C library functions of the same names:
 @ignore
 @c file eg/lib/groupawk.in
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
 # Revised October 2000
@@ -24848,6 +25246,14 @@ of the array:
 @cindex @code{walk_array()} user-defined function
 @cindex user-defined @subentry function @subentry @code{walk_array()}
 @example
+@ignore
+@c file eg/lib/walkarray.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @c file eg/lib/walkarray.awk
 function walk_array(arr, name,      i)
 @{
@@ -24899,6 +25305,14 @@ generalize it, by passing in the name of a function to call
 when walking an array. The modified function looks like this:
 
 @example
+@ignore
+@c file eg/lib/processarray.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @c file eg/lib/processarray.awk
 function process_array(arr, name, process, do_arrays,   i, new_name)
 @{
@@ -24960,7 +25374,7 @@ function do_print(name, element)
 @itemize @value{BULLET}
 @item
 Reading programs is an excellent way to learn Good Programming.
-The functions and programs provided in this @value{CHAPTER} and the next
+The functions and programs provided in this chapter and the next
 are intended to serve that purpose.
 
 @item
@@ -25077,14 +25491,14 @@ output identical to that of the original version.
 @c FULLXREF ON
 @ref{Library Functions},
 presents the idea that reading programs in a language contributes to
-learning that language.  This @value{CHAPTER} continues that theme,
+learning that language.  This chapter continues that theme,
 presenting a potpourri of @command{awk} programs for your reading
 enjoyment.
 @c FULLXREF OFF
 @ifnotinfo
-There are three @value{SECTION}s.
+There are three sections.
 The first describes how to run the programs presented
-in this @value{CHAPTER}.
+in this chapter.
 
 The second presents @command{awk}
 versions of several common POSIX utilities.
@@ -25143,7 +25557,7 @@ cut.awk -- -c1-8 myfiles > results
 @section Reinventing Wheels for Fun and Profit
 @cindex POSIX @subentry programs, implementing in @command{awk}
 
-This @value{SECTION} presents a number of POSIX utilities implemented in
+This section presents a number of POSIX utilities implemented in
 @command{awk}.  Reinventing these programs in @command{awk} is often enjoyable,
 because the algorithms can be very clearly expressed, and the code is usually
 very concise and simple.  This is true because @command{awk} does so much for you.
@@ -25230,6 +25644,10 @@ supplied:
 @c endfile
 @ignore
 @c file eg/prog/cut.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
@@ -25520,7 +25938,7 @@ of EREs, and @option{-F} to specify searching for fixed strings.
 
 In practice, systems continue to come with separate @command{egrep}
 and @command{fgrep} utilities, for backwards compatibility. This
-@value{SECTION} provides an @command{awk} implementation of @command{egrep},
+section provides an @command{awk} implementation of @command{egrep},
 which supports all of the POSIX-mandated options.
 You invoke it as follows:
 
@@ -25585,17 +26003,21 @@ that processes the command-line arguments with @code{getopt()}.  The @option{-i}
 @example
 @c file eg/prog/egrep.awk
 # egrep.awk --- simulate egrep in awk
-#
 @c endfile
 @ignore
 @c file eg/prog/egrep.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
 # Revised September 2020
-
 @c endfile
 @end ignore
 @c file eg/prog/egrep.awk
+
 # Options:
 #    -c    count of lines
 #    -e    argument is pattern
@@ -25858,16 +26280,20 @@ and then a @code{usage()} function:
 @ignore
 @c file eg/prog/id.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
 # Revised February 1996
 # Revised May 2014
 # Revised September 2014
 # Revised September 2020
-
 @c endfile
 @end ignore
 @c file eg/prog/id.awk
+
 # output is:
 # uid=12(foo) euid=34(bar) gid=3(baz) \
 #             egid=5(blat) groups=9(nine),2(two),1(one)
@@ -26261,11 +26687,14 @@ look nice on the page:
 @ignore
 @c file eg/prog/split.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
 # Revised slightly, May 2014
 # Rewritten September 2020
-
 @c endfile
 @end ignore
 @c file eg/prog/split.awk
@@ -26576,17 +27005,21 @@ Finally, @command{awk} is forced to read the standard input by setting
 #
 # Copy standard input to all named output files.
 # Append content if -a option is supplied.
-#
 @c endfile
 @ignore
 @c file eg/prog/tee.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
 # Revised December 1995
-
 @c endfile
 @end ignore
 @c file eg/prog/tee.awk
+
 BEGIN @{
     for (i = 1; i < ARGC; i++)
         copy[i] = ARGV[i]
@@ -26729,6 +27162,10 @@ the options and their meanings in comments:
 @c endfile
 @ignore
 @c file eg/prog/uniq.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
@@ -26963,9 +27400,9 @@ punctuation and control characters.
 
 Today, the most popular character set in use is Unicode (of which ASCII
 is a pure subset). Unicode provides tens of thousands of unique characters
-(called @dfn{code points}) to cover most existing human languages (living
-and dead) and a number of  nonhuman ones as well (such as Klingon and
-J.R.R.@: Tolkien's elvish languages).
+(called @dfn{code points}) to cover most existing human languages, living
+and dead.  (Sadly, proposals to add some nonhuman ones, such as Klingon and
+J.R.R.@: Tolkien's Elvish languages, were not accepted).
 
 To save space in files, Unicode code points are @dfn{encoded}, where each
 character takes from one to four bytes in the file.  UTF-8 is possibly
@@ -27062,6 +27499,10 @@ command line:
 @c endfile
 @ignore
 @c file eg/prog/wc.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
@@ -27194,7 +27635,7 @@ END @{
 @node Miscellaneous Programs
 @section A Grab Bag of @command{awk} Programs
 
-This @value{SECTION} is a large ``grab bag'' of miscellaneous programs.
+This section is a large ``grab bag'' of miscellaneous programs.
 We hope you find them both interesting and enjoyable.
 
 @menu
@@ -27213,6 +27654,8 @@ We hope you find them both interesting and enjoyable.
 * Anagram Program::             Finding anagrams from a dictionary.
 * Signature Program::           People do amazing things with too much time on
                                 their hands.
+* Shortest match program::      Demonstrate shortest and longest match
+                                operators.
 @end menu
 
 @node Dupword Program
@@ -27260,13 +27703,17 @@ word, comparing it to the previous one:
 @ignore
 @c file eg/prog/dupword.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # December 1991
 # Revised October 2000
-
 @c endfile
 @end ignore
 @c file eg/prog/dupword.awk
+
 @{
     $0 = tolower($0)
     gsub(/[^[:alnum:][:blank:]]/, " ");
@@ -27354,13 +27801,17 @@ Here is the program:
 @ignore
 @c file eg/prog/alarm.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
 # Revised December 2010
-
 @c endfile
 @end ignore
 @c file eg/prog/alarm.awk
+
 # usage: alarm time [ "message" [ count [ delay ] ] ]
 
 BEGIN @{
@@ -27406,7 +27857,7 @@ BEGIN @{
 @c endfile
 @end example
 
-The next @value{SECTION} of code turns the alarm time into hours and minutes,
+The next section of code turns the alarm time into hours and minutes,
 converts it (if necessary) to a 24-hour clock, and then turns that
 time into a count of the seconds since midnight.  Next it turns the current
 time into a count of seconds since midnight.  The difference between the two
@@ -27548,13 +27999,17 @@ Finally, the processing rule simply calls @code{translate()} for each record:
 @ignore
 @c file eg/prog/translate.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # August 1989
 # February 2009 - bug fix
-
 @c endfile
 @end ignore
 @c file eg/prog/translate.awk
+
 # Bugs: does not handle things like tr A-Z a-z; it has
 # to be spelled out. However, if `to' is shorter than `from',
 # the last character in `to' is used for the rest of `from'.
@@ -27701,6 +28156,10 @@ not have been an even multiple of 20 labels in the data:
 @ignore
 @c file eg/prog/labels.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # June 1992
 # December 2010, minor edits
@@ -27766,7 +28225,7 @@ END @{
 When working with large amounts of text, it can be interesting to know
 how often different words appear.  For example, an author may overuse
 certain words, in which case he or she might wish to find synonyms to substitute
-for words that appear too often. This @value{SUBSECTION} develops a
+for words that appear too often. This subsection develops a
 program for counting words and presenting the frequency information
 in a useful format.
 
@@ -27826,6 +28285,14 @@ by using the system @command{sort} utility to process the output of the
 
 @cindex @file{wordfreq.awk} program
 @example
+@ignore
+@c file eg/prog/wordfreq.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @c file eg/prog/wordfreq.awk
 # wordfreq.awk --- print list of word frequencies
 
@@ -27924,6 +28391,10 @@ The @code{END} rule simply prints out the lines, in order:
 @c endfile
 @ignore
 @c file eg/prog/histsort.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
@@ -28093,6 +28564,10 @@ exits with a zero exit status, signifying OK:
 @c endfile
 @ignore
 @c file eg/prog/extract.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
@@ -28288,6 +28763,10 @@ are provided, the standard input is used:
 @ignore
 @c file eg/prog/awksed.awk
 #
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # August 1995
 @c endfile
@@ -28363,7 +28842,7 @@ value of @code{RT}.
 @cindex functions @subentry library @subentry example program for using
 In @ref{Include Files}, we saw how @command{gawk} provides a built-in
 file-inclusion capability.  However, this is a @command{gawk} extension.
-This @value{SECTION} provides the motivation for making file inclusion
+This section provides the motivation for making file inclusion
 available for standard @command{awk}, and shows how to do it using a
 combination of shell and @command{awk} programming.
 
@@ -28508,6 +28987,10 @@ The program is as follows:
 @c endfile
 @ignore
 @c file eg/prog/igawk.sh
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # July 1993
@@ -28842,11 +29325,16 @@ in sorted order:
 @c file eg/prog/anagram.awk
 # anagram.awk --- An implementation of the anagram-finding algorithm
 #                 from Jon Bentley's "Programming Pearls," 2nd edition.
-#                 Addison Wesley, 2000, ISBN 0-201-65788-0.
+#                 Addison Wesley, 2000, ISBN-10: 0-201-65788-0,
+#                 ISBN-13: 978-0-201-65788-3.
 #                 Column 2, Problem C, section 2.8, pp 18-20.
 @c endfile
 @ignore
 @c file eg/prog/anagram.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # This program requires gawk 4.0 or newer.
 # Required gawk-specific features:
@@ -29060,12 +29548,97 @@ BEGIN {
 }
 @end ignore
 
+@node Shortest match program
+@subsection Demonstrating Shortest and Longest Match Operators
+
+In @ref{Non-greedy operators}, we described the
+POSIX 2024 shortest-match operators, and show the output
+of a program that demonstrated the differences.
+Here is the program, @file{shortest-match.awk}:
+
+@example
+@c file eg/prog/shortest-match.awk
+# shortest-match.awk --- Demonstrate shortest match operators
+@c endfile
+@ignore
+@c file eg/prog/shortest-match.awk
+#
+# Arnold Robbins, arnold@@skeeve.com, Public Domain
+# March, 2025
+@c endfile
+@end ignore
+
+@c file eg/prog/shortest-match.awk
+BEGIN @{
+    text[1] = "aaaxxxzzz";
+        shortpat[1] = @@/x+?/
+        longpat[1] = @@/x+/
+    text[2] = "aaaxxxyzzz";
+        shortpat[2] = @@/x+?y/
+        longpat[2] = @@/x+y/
+    text[3] = "aaaxxxxxxxxxxxxxxxxzzz";
+        shortpat[3] = @@/(x+?)(x+)(x+?)(x+)/
+        longpat[3] = @@/(x+)(x+)(x+)(x+)/
+    text[4] = "aaaxyxxyxxyxzzz"
+        shortpat[4] = @@/((x+)(y+?)(x+))+/
+        longpat[4] = @@/((x+)(y+)(x+))+/
+    text[5] = "aaaxyxxyxxyxzzz"
+        shortpat[5] = @@/((x+)(y+?)(x+))@{2@}/
+        longpat[5] = @@/((x+)(y+)(x+))@{2@}/
+
+    count = length(text)
+    for (i = 1; i <= count; i++) @{
+        show(text[i], shortpat[i], longpat[i])
+    @}
+@}
+
+# show --- show the results of using shortest- and longest-match operators
+
+function show(text, shortpat, longpat,
+          s_offsets, l_offsets, i, n)   # locals
+@{
+    printf("\"%s\"\n", text)
+
+    match(text, shortpat, s_offsets)
+    subresult = gensub(shortpat, "X", 1, text)
+    printf("\tshortpat: /%s/, result: \"%s\"\n", shortpat, subresult)
+    dump(text, s_offsets)
+
+    match(text, longpat, l_offsets)
+    subresult = gensub(longpat, "X", 1, text)
+    printf("\tlongpat: /%s/, result: \"%s\"\n", longpat, subresult)
+    dump(text, l_offsets)
+@}
+
+# dump --- dump out the start and length of subpattern matches
+
+function dump(text, offsets,    i, n, s, l)
+@{
+    n = length(offsets)
+    for (i = 0; i <= n; i++) @{
+        if ((i, "start") in offsets) @{
+            s = offsets[i, "start"]
+            l = offsets[i, "length"]
+            printf("\t\t%d: (s: %d, l: %d) -> \"%s\"\n", i,
+                s, l, substr(text, s, l))
+        @}
+    @}
+@}
+@c endfile
+@end example
+
+The program makes use of strongly typed
+regexp constants (@pxref{Strong Regexp Constants}),
+the optional fourth argument to the @code{match()}
+function, and the @code{gensub()} and @code{substr()}
+functions (@pxref{String Functions}).
+
 @node Programs Summary
 @section Summary
 
 @itemize @value{BULLET}
 @item
-The programs provided in this @value{CHAPTER}
+The programs provided in this chapter
 continue on the theme that reading programs is an excellent way to learn
 Good Programming.
 
@@ -29303,7 +29876,7 @@ a violent psychopath who knows where you live.}
 @author Steve English, as quoted by Peter Langston
 @end quotation
 
-This @value{CHAPTER} discusses advanced features in @command{gawk}.
+This chapter discusses advanced features in @command{gawk}.
 It's a bit of a ``grab bag'' of items that are otherwise unrelated
 to each other.
 First, we look at a command-line option that allows @command{gawk} to recognize
@@ -29321,7 +29894,7 @@ Finally, we discuss the philosophy behind @command{gawk}'s extension
 mechanism.
 
 @c FULLXREF ON
-Additional advanced features are discussed in separate @value{CHAPTER}s of their
+Additional advanced features are discussed in separate chapters of their
 own:
 
 @itemize @value{BULLET}
@@ -29397,8 +29970,21 @@ $ @kbd{echo 0123 123 0x123 | gawk --non-decimal-data '}
 @print{} 83 123 291
 @end example
 
+In @ref{Nondecimal-numbers}, we described how octal and hexadecimal values
+may be used in program source code to represent numeric values.
+That section also discussed hexadecimal floating-point values.
+
+As of version 5.4 of @command{gawk}, the @option{--non-decimal-data} option and
+the @code{strtonum()} function accept such values and convert them correctly.
+For example:
+
+@example
+$ @kbd{echo 0x1p-3 | ./gawk -n '@{ print $1 + 0 @}'}
+@print{} 0.125
+@end example
+
 Because it is common to have decimal data with leading zeros, and because
-using this facility could lead to surprising results, the default is to leave it
+allowing nondecimal data could lead to surprising results, the default is to leave it
 disabled.  If you want it, you must explicitly request it.
 
 @cindex programming conventions @subentry @option{--non-decimal-data} option
@@ -29411,8 +29997,6 @@ Instead, use the @code{strtonum()} function to convert your data
 (@pxref{String Functions}).
 This makes your programs easier to write and easier to read, and
 leads to less surprising results.
-
-This option may disappear in a future version of @command{gawk}.
 @end quotation
 
 @node Boolean Typed Values
@@ -30161,6 +30745,7 @@ they've already written.  There is no workaround for deadlock; careful
 programming and knowledge of the behavior of the coprocess are required.
 @end quotation
 
+@cindex Schorr, Andrew
 @c From email send January 4, 2018.
 The following example, due to Andrew Schorr, demonstrates how
 using ptys can help deal with buffering deadlocks.
@@ -30270,6 +30855,10 @@ the system default, most likely IPv4.
 The protocol to use over IP.  This must be either @samp{tcp}, or
 @samp{udp}, for a TCP or UDP IP connection,
 respectively.  TCP should be used for most applications.
+As of version 5.4 of @command{gawk}, use of UDP is considered
+obsolete, as it never worked very well. @command{gawk} issues
+a warning if UDP is used. Support for it will be removed in
+version 6.0.
 
 @item local-port
 @cindex @code{getaddrinfo()} function (C library)
@@ -30711,8 +31300,8 @@ memory like so:
 
 @example
 $ @kbd{gawk --version}
-@print{} GNU Awk 5.3.1, API 4.0, PMA Avon 8-g1, (GNU MPFR 4.1.0, GNU MP 6.2.1)
-@print{} Copyright (C) 1989, 1991-2024 Free Software Foundation.
+@print{} GNU Awk 5.4.0, API 4.1, PMA Avon 8-g1, (GNU MPFR 4.2.1, GNU MP 6.3.0)
+@print{} Copyright (C) 1989, 1991-2026 Free Software Foundation.
 @dots{}
 @end example
 
@@ -30722,8 +31311,15 @@ If you see the @samp{PMA} with a version indicator, then it's supported.
 @cindex @env{REALLY_USE_PERSIST_MALLOC} environment variable
 @cindex environment variables @subentry @env{REALLY_USE_PERSIST_MALLOC}
 As of this writing, persistent memory has only been tested on GNU/Linux,
-Cygwin, Solaris 2.11, macOS,
-FreeBSD 13.1 and OpenBSD 7.1.
+@c sort this list
+Cygwin,
+FreeBSD 12--16,
+macOS,
+MidnightBSD 3 and 4,
+NetBSD 10 and 11,
+OpenBSD 7,
+and
+Solaris 2.11.
 On all others, persistent memory is disabled by default. You can force
 it to be enabled by exporting the shell variable
 @env{REALLY_USE_PERSIST_MALLOC} with a nonempty value before
@@ -30860,6 +31456,17 @@ mailing list archives.) It is up to you to use @samp{du -sh
 @var{pmafile}} occasionally to monitor how full the file is, and
 arrange to dump any data you may need before the backing file becomes
 full.
+
+@item
+You can use dynamically loaded extensions (@pxref{Dynamic Extensions})
+with persistent memory.  However, @command{gawk} notices if an extension
+is being loaded from a different path than previously, and in such a
+case it generates a fatal error.
+
+@item
+@command{gawk} produces a warning if the current version of @command{gawk}
+doesn't match the one that was first used with a particular backing
+storage file.
 @end itemize
 
 Terence Kelly has provided a separate @cite{@value{PMGAWKTITLE}}
@@ -30948,11 +31555,11 @@ many bug reports, or too many strange differences in behavior from when
 @node Extension Philosophy
 @section Builtin Features versus Extensions
 
-As this and subsequent @value{CHAPTER}s show, @command{gawk} has a
+As this and subsequent chapters show, @command{gawk} has a
 large number of extensions over standard @command{awk} built-in to
 the program.  These have developed over time.  More recently, the
 focus has moved to using the extension mechanism (@pxref{Dynamic Extensions})
-for adding features.  This @value{SECTION} discusses the ``guiding philosophy''
+for adding features.  This section discusses the ``guiding philosophy''
 behind what should be added to the interpreter as a built-in
 feature versus what should be done in extensions.
 
@@ -31071,7 +31678,7 @@ of programs and software systems became a common practice.
 @cindex internationalization @subentry localization @subentry @command{gawk} and
 For many years, the ability to provide internationalization
 was largely restricted to programs written in C and C++.
-This @value{CHAPTER} describes the underlying library @command{gawk}
+This chapter describes the underlying library @command{gawk}
 uses for internationalization, as well as how
 @command{gawk} makes internationalization
 features available at the @command{awk} program level.
@@ -31364,7 +31971,7 @@ The default value for @var{category} is @code{"LC_MESSAGES"}.
 If you supply a value for @var{category}, it must be a string equal to
 one of the known locale categories described in
 @ifnotinfo
-the previous @value{SECTION}.
+the previous section.
 @end ifnotinfo
 @ifinfo
 @ref{Explaining gettext}.
@@ -31705,6 +32312,14 @@ For example:
 @cindex @code{dcgettext()} function (@command{gawk}) @subentry portability and
 @cindex @code{dcngettext()} function (@command{gawk}) @subentry portability and
 @example
+@ignore
+@c file eg/lib/libintl.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @c file eg/lib/libintl.awk
 function bindtextdomain(dir, domain)
 @{
@@ -31746,6 +32361,14 @@ localize a simple @command{awk} program, using @file{guide.awk} as our
 original source:
 
 @example
+@ignore
+@c file eg/prog/guide.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
+@c endfile
+@end ignore
 @c file eg/prog/guide.awk
 BEGIN @{
     TEXTDOMAIN = "guide"
@@ -31987,7 +32610,7 @@ how to use @command{gawk} for debugging your programs is easy.
 @node Debugging
 @section Introduction to the @command{gawk} Debugger
 
-This @value{SECTION} introduces debugging in general and begins
+This section introduces debugging in general and begins
 the discussion of debugging in @command{gawk}.
 
 @menu
@@ -32046,7 +32669,7 @@ functional program that you or someone else wrote).
 Before diving in to the details, we need to introduce several
 important concepts that apply to just about all debuggers.
 The following list defines terms used throughout the rest of
-this @value{CHAPTER}:
+this chapter:
 
 @table @dfn
 @cindex call stack @subentry explanation of
@@ -33453,7 +34076,7 @@ program being debugged, but occasionally it can.
 @node Namespaces
 @chapter Namespaces in @command{gawk}
 
-This @value{CHAPTER} describes a feature that is specific to @command{gawk}.
+This chapter describes a feature that is specific to @command{gawk}.
 
 @quotation CAUTION
 This feature described in this chapter is new.  It is entirely
@@ -33471,6 +34094,8 @@ please report them (@xref{Bugs}).
 * Naming Rules::                Namespace and Component Naming Rules.
 * Internal Name Management::    How names are stored internally.
 * Namespace Example::           An example of code using a namespace.
+* Inclusion For Namespaces::    Including a file without changing the
+                                namespace.
 * Namespace And Features::      Namespaces and other @command{gawk} features.
 * Namespace Summary::           Summarizing namespaces.
 @end menu
@@ -33720,6 +34345,7 @@ The following example is a revised version of the suite of routines
 developed in @ref{Passwd Functions}. See there for an explanation
 of how the code works.
 
+@cindex Schorr, Andrew
 The formulation here, due mainly to Andrew Schorr, is rather elegant.
 All of the implementation functions and variables are in the
 @code{passwd} namespace, whereas the main interface functions are
@@ -33731,6 +34357,10 @@ defined in the @code{awk} namespace.
 @c endfile
 @ignore
 @c file eg/lib/ns_passwd.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # May 1993
@@ -33835,10 +34465,120 @@ $ @kbd{gawk -f ns_passwd.awk -f testpasswd.awk}
 @dots{}
 @end example
 
+@node Inclusion For Namespaces
+@section Including A File Without Changing The Namespace
+
+@cindex @code{@@} (at-sign) @subentry @code{@@nsinclude} directive
+@cindex at-sign (@code{@@}) @subentry @code{@@nsinclude} directive
+@cindex file inclusion @subentry @code{@@nsinclude} directive
+@cindex including files @subentry @code{@@nsinclude} directive
+@cindex @code{@@nsinclude} directive @sortas{nsinclude directive}
+
+As mentioned at the end of @ref{Include Files}, files included with
+@code{@@include} are treated as if they had @samp{@@namespace "awk"}
+at their beginning.  Sometimes, though, this behavior is undesirable.
+
+Consider, for example, the case where you have some significant functions
+in one namespace:
+
+@example
+@@namespace "mylib"
+
+function major_func1(a, b, c) @{ @dots{} @}
+function major_func2(a, b, c) @{ @dots{} @}
+@dots{}
+@end example
+
+@noindent
+From another namespace, you want to call these functions,
+frequently:
+
+@example
+@@namespace "myproj1"
+function job1(a, b, c) @{
+    @dots{}
+    if (mylib::major_func1(a, b, c))
+        @dots{}
+    else if (mylib::major_func2(a, b, c))
+        @dots{}
+    @dots{}
+@}
+@dots{} @ii{and so on} @dots{}
+@end example
+
+@noindent
+Using the @samp{mylib::} prefix everywhere starts to get painful.
+
+You might then try to write some @dfn{forwarding functions}, which you
+would @code{@@include} in each namespace. For example, something
+like this in a file named @file{mylib_forward.awk}:
+
+@example
+function major_func1(a, b, c)
+@{
+    return mylib::major_func1(a, b, c)
+@}
+
+function major_func2(a, b, c)
+@{
+    return mylib::major_func2(a, b, c)
+@}
+@end example
+
+You might then try to @code{@@include} this file in each namespace:
+
+@example
+@@namespace "myproj1"
+@@include "mylib_forward.awk"
+
+function job1(a, b, c) @{
+    @dots{}
+    if (major_func1(a, b, c))       # calls forwarding function
+        @dots{}
+    else if (major_func2(a, b, c))  # ditto
+        @dots{}
+    @dots{}
+@}
+@dots{}
+
+@@namespace "myproj2"
+@@include "mylib_forward.awk"
+@dots{}
+@end example
+
+@noindent
+But this won't work, since @code{@@include} resets the namespace
+to @samp{awk}.
+
+For this reason, @code{@@nsinclude} was added. It works exactly
+the same as @code{@@include}, but it does not change the namespace:
+
+@example
+@@namespace "myproj1"
+@@nsinclude "mylib_forward.awk"
+
+function job1(a, b, c) @{
+    @dots{}
+    if (major_func1(a, b, c))       # calls forwarding function
+        @dots{}
+    else if (major_func2(a, b, c))  # ditto
+        @dots{}
+    @dots{}
+@}
+@dots{}
+
+@@namespace "myproj2"
+@@nsinclude "mylib_forward.awk"
+@dots{}
+@end example
+
+@noindent
+This will work the way we want it to.
+
 @node Namespace And Features
 @section Namespaces and Other @command{gawk} Features
 
-This @value{SECTION} looks briefly at how the namespace facility interacts
+This section looks briefly at how the namespace facility interacts
 with other important @command{gawk} features.
 
 @cindex namespaces @subentry interaction with @subentry profiler
@@ -33915,7 +34655,7 @@ version of @command{gawk}.
 @cindex infinite precision
 @cindex floating-point @subentry numbers @subentry arbitrary-precision
 
-This @value{CHAPTER} introduces some basic concepts relating to
+This chapter introduces some basic concepts relating to
 how computers do arithmetic and defines some important terms.
 It then proceeds to describe floating-point arithmetic,
 which is what @command{awk} uses for all its computations, including a
@@ -34075,7 +34815,7 @@ and @ref{table-floating-point-ranges}.
 @node Math Definitions
 @section Other Stuff to Know
 
-The rest of this @value{CHAPTER} uses a number of terms. Here are some
+The rest of this chapter uses a number of terms. Here are some
 informal definitions that should help you work your way through the material
 here:
 
@@ -34182,7 +34922,7 @@ one extra bit of significand.
 @node MPFR features
 @section Arbitrary-Precision Arithmetic Features in @command{gawk}
 
-This @value{SECTION} briefly describes arbitrary-precision
+This section briefly describes arbitrary-precision
 arithmetic in @command{gawk}.
 
 @menu
@@ -34271,7 +35011,7 @@ for more information.
 @author Teen Talk Barbie, July 1992
 @end quotation
 
-This @value{SECTION} provides a high-level overview of the issues
+This section provides a high-level overview of the issues
 involved when doing lots of floating-point arithmetic.@footnote{There
 is a very nice @uref{https://www.validlab.com/goldberg/paper.pdf,
 paper on floating-point arithmetic} by David Goldberg, ``What Every
@@ -34497,34 +35237,38 @@ they handle NaN and infinity values.
 
 @ignore
 @c file eg/test-programs/gen-float-table.awk
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+
 function eq(left, right)
 @{
-        return left == right
+	return left == right
 @}
 
 function ne(left, right)
 @{
-        return left != right
+	return left != right
 @}
 
 function lt(left, right)
 @{
-        return left <  right
+	return left <  right
 @}
 
 function le(left, right)
 @{
-        return left <= right
+	return left <= right
 @}
 
 function gt(left, right)
 @{
-        return left >  right
+	return left >  right
 @}
 
 function ge(left, right)
 @{
-        return left >= right
+	return left >= right
 @}
 
 BEGIN @{
@@ -34626,6 +35370,10 @@ int main()
 
 @ignore
 @c file eg/test-programs/gen-float-table.py
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
+#
 from math import *
 
 nan = float('NaN')
@@ -35073,10 +35821,13 @@ using this user-defined function:
 @example
 @c file eg/lib/intdiv0.awk
 # intdiv0 --- do integer division
-
 @c endfile
 @ignore
 @c file eg/lib/intdiv0.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Arnold Robbins, arnold@@skeeve.com, Public Domain
 # July, 2014
@@ -35086,11 +35837,10 @@ using this user-defined function:
 #
 # Changed to intdiv0()
 # April, 2016
-
 @c endfile
-
 @end ignore
 @c file eg/lib/intdiv0.awk
+
 function intdiv0(numerator, denominator, result)
 @{
     split("", result)
@@ -35118,6 +35868,10 @@ choose to set:
 @c endfile
 @ignore
 @c file eg/prog/pi.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Katie Wasserman, katie@@wass.net
 # August 2014
@@ -35187,6 +35941,7 @@ word sizes. See
 
 @cindex checking for MPFR
 @cindex MPFR, checking for
+@cindex Schorr, Andrew
 Occasionally, you might like to be able to check if @command{gawk}
 was invoked with the @option{-M} option, enabling arbitrary-precision
 arithmetic.  You can do so with the following function, contributed
@@ -35198,6 +35953,10 @@ by Andrew Schorr:
 @c endfile
 @ignore
 @c file eg/lib/have_mpfr.awk
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 #
 # Andrew Schorr, aschorr@@telemetry-investments.com, Public Domain
 # May 2017
@@ -35347,14 +36106,6 @@ Similarly, in POSIX mode, @command{gawk} prints the result of
 the system's C @code{printf()} function using the @code{%g} format string
 for the value, whatever that may be.
 
-@quotation NOTE
-The sign used for NaN values can vary!  The result depends upon both
-the underlying system architecture and the underlying library used to
-format NaN values. In particular, it's possible to get different results
-for the same function call depending upon whether or not @command{gawk}
-is running in MPFR mode (@option{-M}) or not. Caveat Emptor!
-@end quotation
-
 @node Floating point summary
 @section Summary
 
@@ -35431,11 +36182,11 @@ implies better precision than is actually the case.
 It is possible to add new functions written in C or C++ to @command{gawk} using
 dynamically loaded libraries. This facility is available on systems
 that support the C @code{dlopen()} and @code{dlsym()}
-functions.  This @value{CHAPTER} describes how to create extensions
+functions.  This chapter describes how to create extensions
 using code written in C or C++.
 
 If you don't know anything about C programming, you can safely skip this
-@value{CHAPTER}, although you may wish to review the documentation on the
+chapter, although you may wish to review the documentation on the
 extensions that come with @command{gawk} (@pxref{Extension Samples}),
 and the information on the @code{gawkextlib} project (@pxref{gawkextlib}).
 The sample extensions are automatically built and installed when
@@ -35478,7 +36229,7 @@ want to do and can write in C or C++, you can write an extension to do it!
 
 Extensions are written in C or C++, using the @dfn{application programming
 interface} (API) defined for this purpose by the @command{gawk}
-developers.  The rest of this @value{CHAPTER} explains
+developers.  The rest of this chapter explains
 the facilities that the API provides and how to use
 them, and presents a small example extension.  In addition, it documents
 the sample extensions included in the @command{gawk} distribution
@@ -35637,7 +36388,7 @@ happen, but we all know how @emph{that} goes.)
 C or C++ code for an extension must include the header file
 @file{gawkapi.h}, which declares the functions and defines the data
 types used to communicate with @command{gawk}.
-This (rather large) @value{SECTION} describes the API in detail.
+This (rather large) section describes the API in detail.
 
 @menu
 * Extension API Functions Introduction:: Introduction to the API functions.
@@ -35692,7 +36443,7 @@ Output wrappers
 Two-way processors
 @end itemize
 
-All of these are discussed in detail later in this @value{CHAPTER}.
+All of these are discussed in detail later in this chapter.
 
 @item
 Printing fatal, warning, and ``lint'' warning messages.
@@ -35800,7 +36551,7 @@ should also be treated as read-only.  However, unlike strings,
 memory for MPFR/GMP values allocated by an extension and passed
 into @command{gawk} is @emph{copied} by @command{gawk}; the extension
 should then free the values itself to avoid memory leaks. This is
-discussed further in @strong{API Ownership of MPFR and GMP Values}.
+discussed further in @ref{API Ownership of MPFR and GMP Values}.
 
 @item
 The API defines several simple @code{struct}s that map values as seen
@@ -35846,7 +36597,7 @@ so that the extension can, e.g., print an error message
 You may call the API functions by using the function pointers
 directly, but the interface is not so pretty. To make extension code look
 more like regular code, the @file{gawkapi.h} header file defines several
-macros that you should use in your code.  This @value{SECTION} presents
+macros that you should use in your code.  This section presents
 the macros as if they were functions.
 
 @node General Data Types
@@ -35867,7 +36618,7 @@ can accommodate both love and hate.}
 
 The extension API defines a number of simple types and structures for
 general-purpose use. Additional, more specialized, data structures are
-introduced in subsequent @value{SECTION}s, together with the functions
+introduced in subsequent sections, together with the functions
 that use them.
 
 The general-purpose types and structures are as follows:
@@ -36079,7 +36830,7 @@ process and reduces the time needed to create the value.
 The API provides a number of @dfn{memory allocation} functions for
 allocating memory that can be passed to @command{gawk}, as well as a number of
 convenience macros.
-This @value{SUBSECTION} presents them all as function prototypes, in
+This subsection presents them all as function prototypes, in
 the way that extension code would use them:
 
 @table @code
@@ -36205,7 +36956,7 @@ The memory allocated by these functions should be freed with
 
 The API provides a number of @dfn{constructor} functions for creating
 string and numeric values, as well as a number of convenience macros.
-This @value{SUBSECTION} presents them all as function prototypes, in
+This subsection presents them all as function prototypes, in
 the way that extension code would use them:
 
 @table @code
@@ -36324,7 +37075,7 @@ return result;                          @ii{value in @code{answer} managed by @c
 @cindex register loadable extension
 @cindex extensions @subentry loadable @subentry registration
 
-This @value{SECTION} describes the API functions for
+This section describes the API functions for
 registering parts of your extension with @command{gawk}.
 
 @menu
@@ -36646,7 +37397,13 @@ on Windows systems when trying to use @code{open()} on a directory.
 If @command{gawk} was not able to get the file information, then
 @code{sbuf} will be zeroed out. In particular, extension code
 can check if @samp{sbuf.st_mode == 0}. If that's true, then there
-is no information in @code{sbuf}.
+is no information in @code{sbuf}.@footnote{The @code{st_mode}
+field indicates both the type of the file and the permissions
+on the file. Even if the permissions are all zero (such as with
+@samp{chmod 000 @var{file}}), the file type information is still
+there and will be nonzero. So, if @samp{sbuf.st_mode == 0} is
+true, then you know that it really wasn't possible to get
+the file's information.}
 @end table
 
 The @code{@var{XXX}_can_take_file()} function should examine these
@@ -37303,7 +38060,7 @@ Conversion between string and number in the API thus parallels how
 @command{gawk} behaves in running code.
 
 @item
-The API functions do @emph{not} distinguish between @code{"undefined"}
+The API functions do @emph{not} distinguish between @code{"untyped"}
 and @code{"unassigned"} as returned by @code{typeof()} (@pxref{Dynamic
 Typing Gawk}).  @code{AWK_UNDEFINED} serves for both. This is unlikely
 to change, as the documentation and code are already complicated enough.
@@ -37500,7 +38257,7 @@ my_extension_init()
 @}
 @end example
 
-Next, use the routines in this @value{SECTION} for retrieving and updating
+Next, use the routines in this section for retrieving and updating
 the value through the cookie.  Thus, @code{do_magic()} now becomes
 something like this:
 
@@ -37532,7 +38289,7 @@ and carefully check the return values from the API functions.
 @node Cached values
 @subsubsection Creating and Using Cached Values
 
-The routines in this @value{SECTION} allow you to create and release
+The routines in this section allow you to create and release
 cached values.  Like scalar cookies, in theory, cached values
 are not necessary. You can create numbers and strings using
 the functions in @ref{Constructor Functions}. You can then
@@ -37549,7 +38306,7 @@ But of course, GMP and MPFR values @emph{do} take up more memory.}
 
 It is clearly more efficient, if possible, to create a value once, and
 then tell @command{gawk} to reuse the value for multiple variables. That
-is what the routines in this @value{SECTION} let you do.  The functions are as follows:
+is what the routines in this section let you do.  The functions are as follows:
 
 @table @code
 @item awk_bool_t create_value(awk_value_t *value, awk_value_cookie_t *result);
@@ -37752,6 +38509,8 @@ In the array represented by @code{a_cookie}, create or modify
 the element whose index is given by @code{index}.
 The @code{ARGV} and @code{ENVIRON} arrays may not be changed,
 although the @code{PROCINFO} array can be.
+Note that @code{index} should be string value.
+However, @command{gawk} will force a conversion to string if necessary.
 
 @item awk_bool_t set_array_element_by_elem(awk_array_t a_cookie,
 @itemx @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ awk_element_t element);
@@ -37797,7 +38556,7 @@ Set the pointer whose address is passed as @code{data}
 to point to this structure.
 Return true upon success, or false otherwise.
 @ifset FOR_PRINT
-See the next @value{SECTION}
+See the next section
 @end ifset
 @ifclear FOR_PRINT
 @xref{Flattening Arrays},
@@ -38654,7 +39413,7 @@ path with a list of directories to search for compiled extensions.
 Two useful functions that are not in @command{awk} are @code{chdir()} (so
 that an @command{awk} program can change its directory) and @code{stat()}
 (so that an @command{awk} program can gather information about a file).
-In order to illustrate the API in action, this @value{SECTION} implements
+In order to illustrate the API in action, this section implements
 these functions for @command{gawk} in an extension.
 
 @menu
@@ -38666,7 +39425,7 @@ these functions for @command{gawk} in an extension.
 @node Internal File Description
 @subsection Using @code{chdir()} and @code{stat()}
 
-This @value{SECTION} shows how to use the new functions at
+This section shows how to use the new functions at
 the @command{awk} level once they've been integrated into the
 running @command{gawk} interpreter.  Using @code{chdir()} is very
 straightforward. It takes one argument, the new directory to change to:
@@ -39287,7 +40046,7 @@ $ @kbd{AWKLIBPATH=$PWD gawk -f testff.awk}
 @section The Sample Extensions in the @command{gawk} Distribution
 @cindex extensions @subentry loadable @subentry distributed with @command{gawk}
 
-This @value{SECTION} provides a brief overview of the sample extensions
+This section provides a brief overview of the sample extensions
 that come in the @command{gawk} distribution. Some of them are intended
 for production use (e.g., the @code{filefuncs}, @code{readdir}, and
 @code{inplace} extensions).  Others mainly provide example code that
@@ -39644,6 +40403,10 @@ all the variables and functions in the @code{inplace} namespace
 # Arnold Robbins, arnold@@skeeve.com
 # July 2017
 # June 2019, add backwards compatibility
+#
+# This file and how to use it are described in the manual.
+# Therefore, we respectfully advise you to Read The Fine Manual
+# for more information.
 @c endfile
 @end ignore
 @c file eg/lib/inplace.awk
@@ -39770,6 +40533,13 @@ of the same name.  Here is an example:
 printf("The numeric value of 'A' is %d\n", ord("A"))
 printf("The string value of 65 is %s\n", chr(65))
 @end example
+
+As of release 5.4 of @command{gawk}, the extension can handle multibyte /
+wide character sets.  If given an invalid multibyte string, in a UTF-8
+locale, @code{ord()} returns the Unicode ``invalid character'' value,
+@code{0xFFFD}. Otherwise, it returns the numeric value of the first byte
+in the string.  In a single-byte locale, @code{ord()} always returns the
+numeric value of the first byte in the string.
 
 @node Extension Sample Readdir
 @subsection Reading Directories
@@ -40243,7 +41013,7 @@ that loaded it.
 
 @item
 It is easiest to start a new extension by copying the boilerplate code
-described in this @value{CHAPTER}.  Macros in the @file{gawkapi.h} header
+described in this chapter.  Macros in the @file{gawkapi.h} header
 file make this easier to do.
 
 @item
@@ -40345,7 +41115,7 @@ users learned @command{awk} programming with the original @command{awk}
 implementation in Version 7 Unix.  (This implementation was the basis for
 @command{awk} in Berkeley Unix, through 4.3-Reno.  Subsequent versions
 of Berkeley Unix, and, for a while, some systems derived from 4.4BSD-Lite, used various
-versions of @command{gawk} for their @command{awk}.)  This @value{CHAPTER}
+versions of @command{gawk} for their @command{awk}.)  This chapter
 briefly describes the evolution of the @command{awk} language, with
 cross-references to other parts of the @value{DOCUMENT} where you can
 find more information.
@@ -40382,7 +41152,7 @@ online documentation}.
 
 The @command{awk} language evolved considerably between the release of
 Version 7 Unix (1978) and the new version that was first made generally available in
-System V Release 3.1 (1987).  This @value{SECTION} summarizes the changes, with
+System V Release 3.1 (1987).  This section summarizes the changes, with
 cross-references to further details:
 
 @itemize @value{BULLET}
@@ -40590,7 +41360,7 @@ Brian Kernighan
 has made his version available via his home page
 (@pxref{Other Versions}).
 
-This @value{SECTION} describes common extensions that
+This section describes common extensions that
 originally appeared in his version of @command{awk}:
 
 @itemize @value{BULLET}
@@ -40631,7 +41401,7 @@ They can all be disabled with either the @option{--traditional} or
 @option{--posix} options
 (@pxref{Options}).
 
-A number of features have come and gone over the years. This @value{SECTION}
+A number of features have come and gone over the years. This section
 summarizes the additional features over POSIX @command{awk} that are
 in the current version of @command{gawk}.
 
@@ -41020,7 +41790,7 @@ I've tried to follow this general order, esp.@: for the 3.0 and 3.1 sections:
 Within each category, be alphabetical.
 @end ignore
 
-This @value{SECTION} describes the features in @command{gawk}
+This section describes the features in @command{gawk}
 over and above those in POSIX @command{awk},
 in the order they were added to @command{gawk}.
 
@@ -41864,6 +42634,60 @@ GNU/Linux distributions.
 
 @end itemize
 
+Version 5.4 added the following features:
+
+@itemize
+
+@item
+The @option{--enable-O3} option to @command{configure} was added
+(@pxref{Additional Configuration Options}).
+
+@item
+Use of the new MinRX regular expression matcher as the default
+matching engine
+(@pxref{Choosing Matchers}).
+This brings full POSIX compliance to @command{gawk}'s
+regular expression matching.
+
+@cindex @code{@@} (at-sign) @subentry @code{@@nsinclude} directive
+@cindex at-sign (@code{@@}) @subentry @code{@@nsinclude} directive
+@cindex file inclusion @subentry @code{@@nsinclude} directive
+@cindex including files @subentry @code{@@nsinclude} directive
+@cindex @code{@@nsinclude} directive @sortas{nsinclude directive}
+@item
+The @code{@@nsinclude} directive for including files without
+resetting the namespace to @samp{awk}
+(@pxref{Inclusion For Namespaces}).
+
+@item
+The ability to call @code{length()} on an array is no longer
+an extension, as it became part of POSIX in 2004
+(@pxref{String Functions}).
+
+@item
+Persistent memory was enabled on FreeBSD, MidnightBSD, NetBSD and OpenBSD
+(@pxref{Persistent Memory}).
+
+@item
+Hexadecimal floating-point values may be used in program source
+code, with the @code{strtonum()}
+function, and with the @option{--non-decimal-data} option
+(@pxref{Nondecimal Data}).
+
+@item
+Support for UDP in @command{gawk}'s networking was marked as obsolete
+(@pxref{TCP/IP Networking}).
+
+@item
+The MinGW port of @command{gawk} for MS-Windows gained support for
+UTF-8 encoding of non-ASCII text when codepage 65001 is used by the
+Windows terminal (@pxref{PC Using}).
+
+@item
+Support was added for OpenVMS 9 on x86_64 hardware, and
+support for OpenVMS 8 on Alpha and Itanium was updated.
+@end itemize
+
 @c XXX ADD MORE STUFF HERE
 @end ifclear
 
@@ -41891,7 +42715,6 @@ the three most widely used freely available versions of @command{awk}
 @item @code{delete} without subscript @tab X @tab X @tab X @tab X
 @item @code{fflush()} function @tab X @tab X @tab X @tab X
 @item @code{func} keyword @tab X @tab @tab X @tab
-@item @code{length()} of an array @tab X @tab X @tab X @tab
 @item @code{nextfile} statement @tab X @tab X @tab X @tab X
 @item @code{RS} as regexp @tab X @tab X @tab X @tab
 @item Time-related functions @tab @tab X @tab X @tab
@@ -41900,7 +42723,7 @@ the three most widely used freely available versions of @command{awk}
 @node Ranges and Locales
 @appendixsec Regexp Ranges and Locales: A Long Sad Story
 
-This @value{SECTION} describes the confusing history of ranges within
+This section describes the confusing history of ranges within
 regular expressions and their interactions with locales, and how this
 affected different versions of @command{gawk}.
 
@@ -42012,7 +42835,7 @@ In all cases @command{gawk} remains POSIX-compliant.
 @author Anonymous
 @end quotation
 
-This @value{SECTION} names the major contributors to @command{gawk}
+This section names the major contributors to @command{gawk}
 and/or this @value{DOCUMENT}, in approximate chronological order:
 
 @itemize @value{BULLET}
@@ -42325,7 +43148,7 @@ but it can be EBCDIC on IBM S/390 systems.
 
 @item
 Many people have contributed to @command{gawk} development over the years.
-We hope that the list provided in this @value{CHAPTER} is complete and gives
+We hope that the list provided in this chapter is complete and gives
 the appropriate credit where credit is due.
 
 @end itemize
@@ -42363,7 +43186,7 @@ the respective ports.
 @appendixsec The @command{gawk} Distribution
 @cindex source code @subentry @command{gawk}
 
-This @value{SECTION} describes how to get the @command{gawk}
+This section describes how to get the @command{gawk}
 distribution, how to extract it, and then what is in the various files and
 subdirectories.
 
@@ -42857,7 +43680,6 @@ Add the argument to the end of the @env{AWKLIBPATH} environment variable.
 
 @end table
 
-
 @node Additional Configuration Options
 @appendixsubsec Additional Configuration Options
 @cindex @command{gawk} @subentry configuring @subentry options
@@ -42917,6 +43739,22 @@ Disable all message-translation facilities.
 This is usually not desirable, but it may bring you some slight performance
 improvement.
 
+@cindex @option{--enable-builtin-intdiv0} configuration option
+@cindex configuration option @subentry @option{--enable-builtin-intdiv0}
+@item --enable-builtin-intdiv0
+Add a new built-in function, @code{intdiv0()}, which generates
+integer division and remainder results at the same time. This
+is discussed more in @ref{Arbitrary Precision Integers}.
+
+@cindex @option{--enable-O3} configuration option
+@cindex configuration option @subentry @option{--enable-O3}
+@item --enable-O3
+Use the GCC option @option{-O3} when compiling @command{gawk}
+instead of the standard @option{-O2}.  The additional optimizations
+may improve @command{gawk}'s performance. However, in other projects,
+@option{-O3} has been known to cause bugs, thus its use is not
+the default.
+
 @cindex @option{--enable-versioned-extension-dir} configuration option
 @cindex configuration option @subentry @option{--enable-versioned-extension-dir}
 @item --enable-versioned-extension-dir
@@ -42934,7 +43772,7 @@ options supplied by @command{configure}.
 @appendixsubsec The Configuration Process
 
 @cindex @command{gawk} @subentry configuring
-This @value{SECTION} is of interest only if you know something about using the
+This section is of interest only if you know something about using the
 C language and Unix-like operating systems.
 
 The source code for @command{gawk} generally attempts to adhere to formal
@@ -42998,7 +43836,7 @@ cd gawk
 
 @cindex documentation @subentry building @subentry Info files
 The generated Info documentation is included in the distribution
-@command{tar} files and in the Git source code repository; you should
+@command{tar} files; you should
 not need to rebuild it. However, if it needs to be done, simply running
 @command{make} will do it, assuming that you have a recent enough version
 of @command{makeinfo} installed.
@@ -43040,7 +43878,7 @@ in the distribution.
 @node Non-Unix Installation
 @appendixsec Installation on Other Operating Systems
 
-This @value{SECTION} describes how to install @command{gawk} on
+This section describes how to install @command{gawk} on
 various non-Unix systems.
 
 @menu
@@ -43054,9 +43892,9 @@ various non-Unix systems.
 
 @cindex PC operating systems, @command{gawk} on @subentry installing
 @cindex operating systems @subentry PC, @command{gawk} on @subentry installing
-This @value{SECTION} covers installation and usage of @command{gawk}
+This section covers installation and usage of @command{gawk}
 on Intel architecture machines running any version of MS-Windows.
-In this @value{SECTION}, the term ``Windows32''
+In this section, the term ``Windows32''
 refers to any of Microsoft Windows 95/98/ME/NT/2000/XP/Vista/7/8/10/11.
 
 See also the @file{README_d/README.pc} file in the distribution.
@@ -43111,31 +43949,107 @@ Windows32 versions.  A list of targets is printed if the
 to build a native MS-Windows binary of @command{gawk} using the MinGW tools,
 type @samp{make mingw32}.
 
+If you are building with MinGW using anything other than
+@file{pc/Makefile}, be sure to pass the
+@option{-D__USE_MINGW_ANSI_STDIO} command-line option to GCC.  This is
+necessary for correct operation of Gawk on Windows, in particular for
+displaying translated messages.
+
 @node PC Using
 @appendixsubsubsec Using @command{gawk} on PC Operating Systems
 @cindex operating systems @subentry PC, @command{gawk} on
 @cindex PC operating systems, @command{gawk} on
 
-Information in this section applies to the MinGW
-port of @command{gawk}. @xref{Cygwin} for information
-about the Cygwin port.
-
-Under MS-Windows, the MinGW environment supports
-both the @samp{|&} operator and TCP/IP networking
-(@pxref{TCP/IP Networking}).
+Information in this section applies to the MinGW port of
+@command{gawk} for MS-Windows.  @xref{Cygwin} for information about
+the Cygwin port.
 
 @cindex search paths
 @cindex search paths @subentry for source files
 @cindex @command{gawk} @subentry MS-Windows version of
 @cindex @code{;} (semicolon) @subentry @env{AWKPATH} variable and
 @cindex semicolon (@code{;}) @subentry @env{AWKPATH} variable and
-@cindex @env{AWKPATH} environment variable
-@cindex environment variables @subentry @env{AWKPATH}
+@cindex @env{AWKPATH} environment variable, on MS-Windows
+@cindex environment variables @subentry @env{AWKPATH}, on MS-Windows
 The MS-Windows version of @command{gawk} searches for
 program files as described in @ref{AWKPATH Variable}.  However,
 semicolons (rather than colons) separate elements in the @env{AWKPATH}
 variable.  If @env{AWKPATH} is not set or is empty, then the default
-search path is @samp{@w{.;c:/lib/awk;c:/gnu/lib/awk}}.
+search path is @samp{@w{.;d:/usr/lib/awk;c:/lib/awk;c:/gnu/lib/awk}}.
+
+@cindex @env{AWKLIBPATH} environment variable, on MS-Windows
+Similarly, the @env{AWKLIBPATH} environment variable, which tells
+@command{gawk} where to look for dynamic extensions (@pxref{Dynamic
+Extensions}), also uses semicolons to separate directories.  If not
+set in the environment, the default value hard-coded into
+@command{gawk} is @samp{@w{d:/usr/lib/gawk/ext-@var{api-version}}},
+where @var{api-version} is the version of gawk API version for which
+@command{gawk} was compiled (@pxref{Extension Versioning}).
+
+@cindex UTF-8, and @command{gawk} on MS-Windows
+@cindex multibyte text, and @command{gawk} on MS-Windows
+@cindex internationalization and localization on MS-Windows
+@cindex codepages on MS-Windows, and @command{gawk}
+@cindex codepage 65001
+MS-Windows traditionally supported internationalization and
+localization via @dfn{codepages}.  Each Windows locale specifies a
+system-wide codepage, which defines both the non-ASCII characters
+supported by Windows and their encoding into small integer values.
+Most Windows locales use a single-byte encoding; the notable exceptions
+are @acronym{CJK} (Chinese, Japanese, and Korean) codepages which use
+one or two bytes for each non-ASCII character.  Recent versions of
+MS-Windows also support Unicode and the UTF-8 encoding, but introduction of this
+support is slow: as of this writing, setting UTF-8 as the system-wide
+codepage on Windows is still considered an experimental feature, which by
+default is turned off.  The Windows designation of the UTF-8 encoding is
+known as @dfn{codepage 65001}.
+
+@cindex characters outside of BMP, and @command{gawk} on MS-Windows
+The MinGW build of @command{gawk} for MS-Windows supports multibyte
+characters according to the codepage defined by the current system
+locale, and it also includes (starting with version 5.4) reasonable
+support for text encoded in UTF-8.  When the system's codepage is
+anything other than 65001, @command{gawk} uses the functions from the
+MS-Windows C runtime library to convert between multibyte and
+wide-character representation of text, and for character
+classification and collation; this is in most cases limited to
+characters inside the Unicode Basic Multilingual Plane
+(@acronym{BMP}), due to the limitations of the Windows runtime.  By
+contrast, if the system's codepage is set to 65001, @command{gawk}
+attempts to support the full range of Unicode codepoints, including
+the @acronym{BMP} and all the 16 Supplementary Planes defined by
+Unicode, by using its own conversion and classification routines
+instead of those in the Windows C runtime.  (This might still fail to
+work as well as it does on modern POSIX systems, because these
+routines rely on the character database data included with your
+Windows installation.)
+
+When codepage 65001 is used, @command{gawk} uses UTF-8 to encode
+multibyte text, and converts between UTF-8 and 32-bit Unicode
+codepoints internally.  Thus on Windows, to make sure @command{awk} programs
+written for POSIX systems which handle multibyte non-ASCII text work
+correctly on MS-Windows, you should use codepage 65001.
+
+As a special feature, @command{gawk} version 5.4 and later will use
+UTF-8 internally even when the system-wide codepage is something other
+than 65001, if @command{gawk} detects that the Windows terminal window
+in which it runs uses codepage 65001 for console output.  (Unlike on
+POSIX systems, Windows users can change the console encoding
+independently of the system-wide locale's encoding.)  To switch the
+Windows terminal to using UTF-8 encoding, type @samp{chcp 65001} at the
+Windows shell's prompt.  This causes @command{gawk} on Windows to
+support the full range of Unicode characters even without changing the
+system-wide locale's codepage.  We recommend that you use codepage
+65001 on Windows 11 and later systems, where the Windows terminal
+supports UTF-8 quite well.
+
+Note that @command{gawk} on Windows will still treat all input data as
+single-byte characters when invoked with the @option{-b} command-line
+option (@pxref{Options}), or when running under
+the @code{"C"} locale (i.e., when the @env{LC_ALL} environment
+variable is set to the value @samp{C} by typing @samp{set LC_ALL=C} at
+the shell prompt before invoking @command{gawk}).  This overrides the
+codepage-defined encoding of text.
 
 @cindex common extensions @subentry @code{BINMODE} variable
 @cindex extensions @subentry common @subentry @code{BINMODE} variable
@@ -43144,7 +44058,7 @@ search path is @samp{@w{.;c:/lib/awk;c:/gnu/lib/awk}}.
 Under MS-Windows,
 @command{gawk} (and many other text programs) silently
 translates end-of-line @samp{\r\n} to @samp{\n} on input and @samp{\n}
-to @samp{\r\n} on output.  A special @code{BINMODE} variable @value{COMMONEXT}
+to @samp{\r\n} on output.  A special @code{BINMODE} variable (c.e.)
 allows control over these translations and is interpreted as follows:
 
 @itemize @value{BULLET}
@@ -43233,6 +44147,10 @@ gawk -f binmode1.awk @dots{}
 With proper quoting, in the first example the setting of @code{RS} can be
 moved into the @code{BEGIN} rule.
 
+Under MS-Windows, the MinGW port of @command{gawk} supports
+both the @samp{|&} operator and TCP/IP networking
+(@pxref{TCP/IP Networking}).
+
 @node Cygwin
 @appendixsubsubsec Using @command{gawk} In The Cygwin Environment
 @cindex compiling @command{gawk} @subentry for Cygwin
@@ -43291,7 +44209,7 @@ recipe works ``out of the box.''
 
 @cindex @command{gawk} @subentry OpenVMS version of
 @cindex installing @command{gawk} @subentry OpenVMS
-This @value{SUBSECTION} describes how to compile and install @command{gawk} under OpenVMS.
+This subsection describes how to compile and install @command{gawk} under OpenVMS.
 
 @menu
 * OpenVMS Compilation::          How to compile @command{gawk} under OpenVMS.
@@ -43306,19 +44224,13 @@ This @value{SUBSECTION} describes how to compile and install @command{gawk} unde
 @appendixsubsubsec Compiling @command{gawk} on OpenVMS
 @cindex compiling @command{gawk} @subentry for OpenVMS
 
-To compile @command{gawk} under OpenVMS, there is a @code{DCL} command procedure
-that issues all the necessary @code{CC} and @code{LINK} commands. There is
-also a @file{Makefile} for use with the @code{MMS} and @code{MMK} utilities.
-From the source directory, use either:
+To compile @command{gawk} under OpenVMS, there is a @file{descrip.mms} for
+use with @command{MMK} or @command{MMS} as the equivalent of a @file{makefile}.
+@command{MMS} requires a DCL symbol for the hardware type such
+@samp{"__x86_64__ = "TRUE"} to properly build.
 
 @example
-$ @kbd{@@[.vms]vmsbuild.com}
-@end example
-
-@noindent
-or:
-
-@example
+$ @kbd{__x86_64__ == "TRUE"}
 $ @kbd{MMS/DESCRIPTION=[.vms]descrip.mms gawk}
 @end example
 
@@ -43328,9 +44240,6 @@ or:
 @example
 $ @kbd{MMK/DESCRIPTION=[.vms]descrip.mms gawk}
 @end example
-
-Note that the @command{vmsbuild.com} method of building is no longer being
-maintained and is planned to be removed in the future.
 
 @command{MMK} is an open source, free, near-clone of @command{MMS} and
 can better handle ODS-5 volumes with upper- and lowercase @value{FN}s.
@@ -43367,6 +44276,7 @@ The extensions that have been ported to OpenVMS can be built using one of
 the following commands:
 
 @example
+$ @kbd{__x86_64__ == "TRUE"}
 $ @kbd{MMS/DESCRIPTION=[.vms]descrip.mms extensions}
 @end example
 
@@ -43562,7 +44472,7 @@ The example below is for @command{gawk} redirecting data to the OpenVMS
 @command{sort} command.
 
 @example
-$ sort = "@@device:[dir]vms_gawk_sort.com"
+$ @kbd{sort = "@@device:[dir]vms_gawk_sort.com"}
 @end example
 
 The command file needs to be of the format in the example below.
@@ -43598,6 +44508,13 @@ See @w{@uref{https://sourceforge.net/p/gnv/wiki/InstallingGNVPackages/}.}
 
 The normal build procedure for @command{gawk} produces a program that
 is suitable for use with GNV.
+
+To be compatible and share common code with GNV projects, all
+OpenVMS-specific defines and prototypes for @command{gawk} are in the process of
+being moved to @file{vms/config_vms.h}.  The @file{vms} directory will have
+missing or updated system header files and any replacement routines that will
+hide most of the differences between OpenVMS and Linux.  This is intended to
+make @command{gawk} easier to maintain.
 
 The file @file{vms/gawk_build_steps.txt} in the distribution documents
 the procedure for building an OpenVMS PCSI kit that is compatible with GNV.
@@ -43833,6 +44750,19 @@ Please note: We ask that you follow the
 GNU Kind Communication Guidelines} in your correspondence on the
 list (as well as off of it).
 
+Additionally, just to be clear, on the list:
+
+@itemize @bullet
+@item
+Personal attacks (so called @dfn{ad hominem attacks}) are always inappropriate.
+If you make such attacks, you will be banned from the list.
+
+@item
+Discussion of proprietary software is strongly discouraged on GNU mailing lists.
+If you continue to discuss such software after being asked not to, you
+will also be banned.
+@end itemize
+
 @node Usenet
 @appendixsubsec Please Don't Post Bug Reports to USENET
 
@@ -44057,6 +44987,13 @@ report to the @EMAIL{bug-gawk@@gnu.org,bug dash gawk at gnu dot org} email list 
 @node Other Versions
 @appendixsec Other Freely Available @command{awk} Implementations
 @cindex @command{awk} @subentry implementations
+
+@cindex Deutsch, L.@: Peter
+@quotation
+@i{Implementation is the sincerest form of flattery.}
+@author L.@: Peter Deutsch
+@end quotation
+
 @ignore
 From: emory!amc.com!brennan (Michael Brennan)
 Subject: C++ comments in awk programs
@@ -44065,23 +45002,16 @@ Date: Wed, 4 Sep 1996 08:11:48 -0700 (PDT)
 
 @end ignore
 @cindex Brennan, Michael
-@ifnotdocbook
 @quotation
 @i{It's kind of fun to put comments like this in your awk code:}@*
 @ @ @ @ @ @ @code{// Do C++ comments work? answer: yes! of course}
 @author Michael Brennan
 @end quotation
-@end ifnotdocbook
-
-@docbook
-<blockquote><attribution>Michael Brennan</attribution>
-<literallayout><emphasis>It's kind of fun to put comments like this in your awk code.</emphasis>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<literal>// Do C++ comments work? answer: yes! of course</literal></literallayout>
-</blockquote>
-@end docbook
 
 There are a number of other freely available @command{awk} implementations.
-This @value{SECTION} briefly describes where to get them:
+This section briefly describes where to get them.
+
+The following programs are all written in C:
 
 @table @asis
 @cindex Kernighan, Brian
@@ -44104,9 +45034,6 @@ This command creates a copy of the @uref{https://git-scm.com, Git}
 repository in a directory named @file{bwkawk}.  If you omit the last argument
 from the @command{git} command line, the repository copy is created in a
 directory named @file{awk}.
-
-This version requires an ISO C (1990 standard) compiler; the C compiler
-from GCC (the GNU Compiler Collection) works quite nicely.
 
 To build it, review the settings in the @file{makefile}, and then just run
 @command{make}.  Note that the result of compilation is named
@@ -44181,12 +45108,15 @@ To get @command{awka}, go to @url{https://sourceforge.net/projects/awka}.
 @c You can reach Andrew Sumner at @email{andrew@@zbcom.net}.
 @c andrewsumner@@yahoo.net
 
-The project seems to be frozen; no new code changes have been made
+The project is frozen; no new code changes have been made
 since approximately 2001.
 
 @item Revive Awka
 This project, available at @uref{https://github.com/noyesno/awka},
 intends to fix bugs in @command{awka} and add more features.
+
+This project also seems to be frozen; no new code changes have been made
+since approximately 2021.
 
 @cindex Beebe, Nelson H.F.@:
 @cindex @command{pawk} (profiling version of Brian Kernighan's @command{awk})
@@ -44232,16 +45162,74 @@ However, that project was ended and the website shut down.  Fortunately, the
 makes this implementation available.  You can view the files one at a time from
 @uref{https://github.com/joyent/illumos-joyent/blob/master/usr/src/cmd/awk_xpg4}.
 
-@cindex @command{frawk}
-@cindex source code @subentry @command{frawk}
-@item @command{frawk}
-This is a language for writing short programs.  ``To a first
-approximation, it is an implementation of the AWK language;
-many common @command{awk} programs produce equivalent output
-when passed to @command{frawk}.''  However, it has a number of
-important additional features.  The code is available at
-@uref{https://github.com/ezrosent/frawk}.
+@item Libmawk
+@cindex libmawk
+@cindex source code @subentry libmawk
+This is an embeddable @command{awk} interpreter derived from
+@command{mawk}. For more information, see
+@c 1/2025, still on http
+@uref{http://repo.hu/projects/libmawk/}.
 
+@cindex source code @subentry embeddable @command{awk} interpreter
+@cindex Neacsu, Mircea
+@item Mircea Neacsu's Embeddable @command{awk}
+Mircea Neacsu has created an embeddable @command{awk}
+interpreter, based on BWK awk. It's available
+at @uref{https://github.com/neacsum/awk}.
+A short overview of how to use it may be found at
+@uref{https://www.codeproject.com/Articles/5264205/Embedding-AWK-in-a-C-program}.
+
+@item @command{awkcc}
+@cindex source code @subentry @command{awkcc}
+@cindex @command{awkcc}, @command{awk} to C translator
+@cindex Ramming, J.@: Christopher
+This is an early adaptation of Unix @command{awk} that
+translates @command{awk} into C code. It was done by
+J.@: Christopher Ramming at Bell Labs, circa 1988.
+It's available at @uref{https://github.com/nokia/awkcc}.
+Bringing this up to date would be an interesting
+software engineering exercise.
+
+@item @w{QSE @command{awk}}
+@cindex QSE @command{awk}
+@cindex source code @subentry QSE @command{awk}
+This is an embeddable @command{awk} interpreter. For more information,
+see @uref{https://code.google.com/p/qse/}. The source can be found at
+@uref{https://code.google.com/archive/p/qse/source/default/source}.
+
+@c It's been gone for at least a year, no reason to document it
+@ignore
+@item @command{QTawk}
+@cindex QuikTrim Awk
+@cindex source code @subentry QuikTrim Awk
+This is an independent implementation of @command{awk} distributed
+under the GPL. It has a large number of extensions over standard
+@command{awk} and may not be 100% syntactically compatible with it.
+See @uref{http://www.quiktrim.org/QTawk.html} for more information,
+including the manual. The download link there is out of date; see
+@uref{http://www.quiktrim.org/#AdditionalResources} for the latest
+download link.
+
+The project may also be frozen; no new code changes have been made
+since approximately 2014.
+And, as of January, 2025, the QuikTrim websites were not reachable.
+@end ignore
+
+@cindex Gardner, Ray
+@cindex @command{wak} (@command{awk} implementation)
+@item @command{wak}
+@command{wak} (a permutation of the letters in @command{awk}) is a small,
+mostly POSIX compatible version of @command{awk} written in C by
+Ray Gardner.
+The source code is available from @uref{https://github.com/raygard/wak,
+its Github repository}.  Some nice articles about its development
+may be found in the author's @uref{https://www.raygard.net/awkdoc/,
+weblog}.
+@end table
+
+The following implementations are written in Go:
+
+@table @asis
 @cindex @command{goawk}
 @cindex Go implementation of @command{awk}
 @cindex source code @subentry @command{goawk}
@@ -44267,7 +45255,11 @@ available from
 @uref{https://github.com/benhoyt/goawk/tree/master/awkgo}.
 The author's article about it is at
 @uref{https://benhoyt.com/writings/awkgo/}.
+@end table
 
+The following implementations are written in Java:
+
+@table @asis
 @cindex @command{jawk}
 @cindex Java implementation of @command{awk}
 @cindex source code @subentry @command{jawk}
@@ -44282,22 +45274,11 @@ from POSIX @command{awk}.  More information is available on the
 This project, available at @uref{https://github.com/hoijui/Jawk},
 is another @command{awk} interpreter written in Java. It uses
 modern Java build tools.
+@end table
 
-@item Libmawk
-@cindex libmawk
-@cindex source code @subentry libmawk
-This is an embeddable @command{awk} interpreter derived from
-@command{mawk}. For more information, see
-@c 1/2025, still on http
-@uref{http://repo.hu/projects/libmawk/}.
+This version is written in Python:
 
-@cindex source code @subentry embeddable @command{awk} interpreter
-@cindex Neacsu, Mircea
-@item Mircea Neacsu's Embeddable @command{awk}
-Mircea Neacsu has created an embeddable @command{awk}
-interpreter, based on BWK awk. It's available
-at @uref{https://github.com/neacsum/awk}.
-
+@table @asis
 @item @code{pawk}
 @cindex source code @subentry @command{pawk} (Python version)
 @cindex @code{pawk}, @command{awk}-like facilities for Python
@@ -44305,39 +45286,68 @@ This is a Python module that claims to bring @command{awk}-like
 features to Python. See @uref{https://github.com/alecthomas/pawk}
 for more information. (This is not related to Nelson Beebe's
 modified version of BWK @command{awk}, described earlier.)
+@end table
 
-@item @command{awkcc}
-@cindex source code @subentry @command{awkcc}
-@cindex @command{awkcc}, @command{awk} to C translator
-@cindex Ramming, J.@: Christopher
-This is an early adaptation of Unix @command{awk} that
-translates @command{awk} into C code. It was done by
-J.@: Christopher Ramming at Bell Labs, circa 1988.
-It's available at @uref{https://github.com/nokia/awkcc}.
-Bringing this up to date would be an interesting
-software engineering exercise.
+There are several versions written in Rust:
 
-@item @w{QSE @command{awk}}
-@cindex QSE @command{awk}
-@cindex source code @subentry QSE @command{awk}
-This is an embeddable @command{awk} interpreter. For more information,
-see @uref{https://code.google.com/p/qse/}. @c and @uref{http://awk.info/?tools/qse}.
+@table @asis
 
-@item @command{QTawk}
-@cindex QuikTrim Awk
-@cindex source code @subentry QuikTrim Awk
-This is an independent implementation of @command{awk} distributed
-under the GPL. It has a large number of extensions over standard
-@command{awk} and may not be 100% syntactically compatible with it.
-See @uref{http://www.quiktrim.org/QTawk.html} for more information,
-including the manual. The download link there is out of date; see
-@uref{http://www.quiktrim.org/#AdditionalResources} for the latest
-download link.
+@cindex @command{rust-awk}
+@cindex source code @subentry @command{rust-awk}
+@item @command{rust-awk}
+This program implements a small subset of @command{awk} in Rust.
+Many features are missing.
+The code is available at
+@uref{https://github.com/wenley/rust-awk}.
 
-The project may also be frozen; no new code changes have been made
-since approximately 2014.
-And, as of January, 2025, the QuikTrim websites were not reachable.
+@cindex @command{frawk}
+@cindex source code @subentry @command{frawk}
+@item @command{frawk}
+This is a language for writing short programs.  ``To a first
+approximation, it is an implementation of the AWK language;
+many common @command{awk} programs produce equivalent output
+when passed to @command{frawk}.''  However, it has a number of
+important additional features.  The code is available at
+@uref{https://github.com/ezrosent/frawk}.
 
+@cindex @command{zawk}
+@cindex source code @subentry @command{zawk}
+@item @command{zawk}
+This program is based off of @command{frawk}.  The code is available at
+@uref{https://crates.io/crates/zawk}.
+
+@cindex @command{awk-rs} (older version)
+@cindex source code @subentry @command{awk-rs} (older version)
+@item @command{awk-rs}
+This program simply claims to be ``@code{awk} written in rust.''
+It seems to be frozen, with no updates since 2020.
+The code is available at
+@uref{https://github.com/conradludgate/awk-rs}.
+
+@cindex @command{awk-rs}
+@cindex source code @subentry @command{awk-rs}
+@item @command{awk-rs}
+This program seems to be the most complete and actively
+maintained of the versions written in Rust. It used to be
+named @command{rawk} but is now called @command{awk-rs}.
+It seems to be different from the other version with the same
+name. The code is available at
+@uref{https://github.com/pegasusheavy/rawk}.
+@end table
+
+This version is written in Zig:
+
+@table @asis
+@item @code{dawk}
+@cindex dawk
+@cindex source code @subentry dawk
+An implementation of @command{awk} in the Zig programming
+language. See @uref{https://codeberg.org/triallax/dawk}.
+@end table
+
+And finally, this tool is written in shell:
+
+@table @asis
 @item @command{cppawk}
 @cindex @command{cppawk}
 @cindex source code @subentry @command{cppawk}
@@ -44346,24 +45356,11 @@ used like @command{awk}. It invokes the C preprocessor (GNU @command{cpp}) on th
 code and calls Awk on the result.''  This program may be of use if
 the way @command{gawk}'s @code{@@include} facility works doesn't suit
 your needs.  For more information, see @uref{https://www.kylheku.com/cgit/cppawk/}.
+@end table
 
-@cindex Gardner, Ray
-@cindex @command{wak} (@command{awk} implementation)
-@item @command{wak}
-@command{wak} (a permutation of the letters in @command{awk}) is a small,
-mostly POSIX compatible version of @command{awk} written in C by
-Ray Gardner.
-The source code is available from @uref{https://github.com/raygard/wak,
-its Github repository}.  Some nice articles about its development
-may be found in the author's @uref{https://www.raygard.net/awkdoc/,
-weblog}.
-
-@item Other versions
 See also the ``Versions and implementations'' section of the
 @uref{https://en.wikipedia.org/wiki/Awk_language#Versions_and_implementations,
 Wikipedia article} on @command{awk} for information on additional versions.
-
-@end table
 
 An interesting collection of library functions is available
 at @uref{https://github.com/e36freak/awk-libs}.
@@ -44397,7 +45394,7 @@ the file.
 supported systems are MS-Windows using
 MSYS, MSYS2, MinGW, and Cygwin,
 and OpenVMS.
-Instructions for each system are included in this @value{APPENDIX}.
+Instructions for each system are included in this appendix.
 
 @item
 Bug reports should be sent via email to @EMAIL{bug-gawk@@gnu.org, bug dash gawk at gnu dot org}.
@@ -44469,7 +45466,7 @@ fashion, you are perfectly free to do so.  That is the point of having
 free software; the source code is available and you are free to change
 it as you want (@pxref{Copying}).
 
-This @value{SECTION} discusses the ways you might want to change @command{gawk}
+This section discusses the ways you might want to change @command{gawk}
 as well as any considerations you should bear in mind.
 
 @menu
@@ -44728,7 +45725,7 @@ Follow the guidelines in
 @ref{Adding Code},
 @end ifinfo
 @ifnotinfo
-the previous @value{SECTION}
+the previous section
 @end ifnotinfo
 concerning coding style, submission of diffs, and so on.
 
@@ -44768,16 +45765,8 @@ Autotools (Autoconf, Automake, and GNU @command{gettext}).
 You should not change them either, unless it is for a very
 good reason. The files are
 @file{ABOUT-NLS},
-@file{config.guess},
-@file{config.rpath},
-@file{config.sub},
-@file{depcomp},
 @file{INSTALL},
-@file{install-sh},
-@file{missing},
-@file{mkinstalldirs},
-and
-@file{ylwrap}.
+and all the files in the @file{build-aux} directory.
 
 @item
 Be willing to continue to maintain the port.
@@ -45111,7 +46100,7 @@ different limits.
 @node Extension Design
 @appendixsec Extension API Design
 
-This @value{SECTION} documents the design of the extension API,
+This section documents the design of the extension API,
 including a discussion of some of the history and problems that needed
 to be solved.
 
@@ -45346,7 +46335,7 @@ accessible Git repository. Anyone may check it out and view the source.
 
 @item
 Contributions to @command{gawk} are welcome. Following the steps
-outlined in this @value{CHAPTER} will make it easier to integrate
+outlined in this chapter will make it easier to integrate
 your contributions into the code base.
 This applies both to new feature contributions and to ports to
 additional operating systems.
@@ -45372,7 +46361,7 @@ removed from the code base with the 4.2 release.
 @cindex programming @subentry concepts
 @cindex programming @subentry concepts
 
-This @value{APPENDIX} attempts to define some of the basic concepts
+This appendix attempts to define some of the basic concepts
 and terms that are used throughout the rest of this @value{DOCUMENT}.
 As this @value{DOCUMENT} is specifically about @command{awk},
 and not about computer programming in general, the coverage here
@@ -45835,6 +46824,9 @@ points out similarities between @command{awk} and C when appropriate.
 In general, @command{gawk} attempts to be as similar to the 1990 version
 of ISO C as makes sense.
 
+@item c.e.
+See ``Common Extension.''
+
 @item C Shell
 The C Shell (@command{csh} or its improved version, @command{tcsh}) is a Unix shell that was
 created by Bill Joy in the late 1970s. The C shell was differentiated from
@@ -45892,6 +46884,10 @@ A program that translates human-readable source code into
 machine-executable object code.  The object code is then executed
 directly by the computer.
 See also ``Interpreter.''
+
+@item Common Extension
+An extension to the @command{awk} language found in two or more
+@command{awk} implementations.
 
 @item Complemented Bracket Expression
 The negation of a @dfn{bracket expression}.  All that is @emph{not}
@@ -45982,7 +46978,7 @@ A subordinate program with which two-way communications is possible.
 @item Curly Braces
 See ``Braces.''
 
-@cindex dark corner
+@cindex dark corner @subentry definition of
 @item Dark Corner
 An area in the language where specifications often were (or still
 are) not clear, leading to unexpected or undesirable behavior.
@@ -46003,6 +46999,9 @@ are interested in processing, and what to do when that data is seen.
 These are numbers and strings of characters.  Numbers are converted into
 strings and vice versa, as needed.
 (@xref{Conversion}.)
+
+@item d.c.
+See ``Dark Corner.''
 
 @item Deadlock
 The situation in which two communicating processes are each waiting

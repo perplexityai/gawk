@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 1986, 1988, 1989, 1991-2025,
+ * Copyright (C) 1986, 1988, 1989, 1991-2026,
  * the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
@@ -390,7 +390,7 @@ check_pos:
 			if (cur == NULL)
 				break;
 			if (! do_traditional && used_dollar && ! isdigit((unsigned char) *s1)) {
-				fatal(_("fatal: must use `count$' on all formats or none"));
+				fatal(_("must use `count$' on all formats or none"));
 				break;	/* silence warnings */
 			} else if (! do_traditional && isdigit((unsigned char) *s1)) {
 				int val = 0;
@@ -512,25 +512,15 @@ check_pos:
 				uval = get_number_uj(arg);
 				if (gawk_mb_cur_max > 1) {
 					char buf[100];
-					wchar_t wc;
+					char32_t wc;
 					mbstate_t mbs;
 					size_t count;
 
 					memset(& mbs, 0, sizeof(mbs));
 
-					/* handle systems with too small wchar_t */
-					if (sizeof(wchar_t) < 4 && uval > 0xffff) {
-						if (do_lint)
-							lintwarn(
-						_("[s]printf: value %g is too big for %%c format"),
-									arg->numbr);
-
-						goto out0;
-					}
-
 					wc = uval;
 
-					count = wcrtomb(buf, wc, & mbs);
+					count = c32rtomb(buf, wc, & mbs);
 					if (count == 0
 					    || count == (size_t) -1) {
 						if (do_lint)
@@ -1529,10 +1519,23 @@ mbc_byte_count(const char *ptr, size_t numchars)
 	if (mb_len <= 0)
 		return numchars;	/* no valid m.b. char */
 
+	/* Since we're restarting the loop from the beginning anyway, make
+	   sure to reset mbstate to handle partial multibyte sequences on
+	   UTF-16 systems. */
+	memset(& cur_state, 0, sizeof(cur_state));
+
 	for (; numchars > 0; numchars--) {
 		mb_len = mbrlen(ptr, numchars * gawk_mb_cur_max, &cur_state);
 		if (mb_len <= 0)
 			break;
+#ifdef __CYGWIN__
+		/* Internal values used for UTF-8 or GB18030 input. */
+		if (cur_state.__count == 4 || cur_state.__count == 18030)
+		      /* Surrogate first half, the character has not been
+			 fully consumed yet.  Make sure to read the MB chars
+			 required to create the complete surrogate. */
+		      ++numchars;
+#endif
 		sum += mb_len;
 		ptr += mb_len;
 	}
@@ -1558,11 +1561,27 @@ mbc_char_count(const char *ptr, size_t numbytes)
 	if (mb_len <= 0)
 		return numbytes;	/* no valid m.b. char */
 
+	/* Since we're starting from the beginning anyway, make sure to
+	   reset mbstate to handle partial multibyte sequences on UTF-16
+	   systems. */
+	memset(& cur_state, 0, sizeof(cur_state));
+
 	while (numbytes > 0) {
 		mb_len = mbrlen(ptr, numbytes, &cur_state);
 		if (mb_len <= 0)
 			break;
+#ifdef __CYGWIN__
+		/* Internal values used for UTF-8 or GB18030 input. */
+		if (cur_state.__count == 4 || cur_state.__count == 18030)
+			/* Surrogate first half, the character has not been
+			   fully consumed yet.  Don't count the lone surrogate
+			   half as full character. */
+			;
+		else
+			sum++;
+#else
 		sum++;
+#endif
 		ptr += mb_len;
 		numbytes -= mb_len;
 	}
@@ -1892,3 +1911,25 @@ add_alt_format(char *number_value, struct flags *flags)
 
 	return buf;
 }
+
+#if 0
+// test program
+
+int main(int argc, char **argv)
+{
+	struct lconv *l;
+
+	setlocale(LC_ALL, "");
+	l = localeconv();
+
+	const char *new = add_thousands("12345678901234567890.54321", l);
+	printf("%s\n", new);
+	free((void*) new);
+
+	new = add_thousands("12345678901234567890", l);
+	printf("%s\n", new);
+	free((void*) new);
+
+	return 0;
+}
+#endif

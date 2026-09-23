@@ -1,4 +1,4 @@
-This is gawkinet.info, produced by makeinfo version 7.1 from
+This is gawkinet.info, produced by makeinfo version 7.2.90 from
 gawkinet.texi.
 
 This is Edition 1.6 of ‘TCP/IP Internetworking with ‘gawk’’, for the
@@ -2433,7 +2433,6 @@ File: gawkinet.info,  Node: STATIST,  Next: MAZE,  Prev: WEBGRAB,  Up: Some Appl
 -0.3 `------------'------------'------------'------------'
     -10           5            0            5           10" ]
 
-
 In the HTTP server examples we've shown thus far, we never present an
 image to the browser and its user.  Presenting images is one task.
 Generating images that reflect some user input and presenting these
@@ -3599,7 +3598,7 @@ for the databases from which the sequences were derived.
    For example, an identifier might be ‘gb|AC021182.14|AC021182’, where
 the ‘gb’ tag indicates that the identifier refers to a GenBank sequence,
 ‘AC021182.14’ is its GenBank ACCESSION, and ‘AC021182’ is the GenBank
-LOCUS. The identifier contains no spaces, so that a space indicates the
+LOCUS.  The identifier contains no spaces, so that a space indicates the
 end of the identifier.
 
    Let us continue in the result listing.  Each of the seven alignments
@@ -4270,6 +4269,7 @@ Index
 * CGI (Common Gateway Interface), library: CGI Lib.           (line  11)
 * clients:                               Making Connections.  (line  21)
 * Clinton, Bill:                         Challenges.          (line  58)
+  Common Gateway Interface, See CGI.
 * Computational Biology:                 PROTBASE.            (line 229)
 * contest:                               Challenges.          (line   6)
 * cron utility:                          STOXPRED.            (line  23)
@@ -4296,7 +4296,7 @@ Index
 * gawk, networking, filenames:           Gawk Special Files.  (line  29)
 * gawk, networking, service, establishing: Setting Up.        (line   6)
 * gawk, networking, troubleshooting:     Caveats.             (line   6)
-* gawk, web and:                         Interacting Service. (line   6)
+  gawk, web and, See web service.
 * getline function:                      TCP Connecting.      (line  11)
 * GETURL program:                        GETURL.              (line   6)
 * GIF image format:                      Web page.            (line  45)
@@ -4320,10 +4320,13 @@ Index
 * HTTP server, core logic <1>:           Interacting Service. (line  23)
 * Humphrys, Mark:                        Simple Server.       (line 178)
 * Hypertext Markup Language (HTML):      Web page.            (line  29)
+  Hypertext Transfer Protocol, See HTTP.
 * image format:                          STATIST.             (line   6)
 * images, in web pages:                  Interacting Service. (line 190)
 * images, retrieving over networks:      Web page.            (line  45)
-* JavaScript:                            STATIST.             (line  81)
+  input/output, two-way,:                See also gawk, networking.
+  Internet, See networks.
+* JavaScript:                            STATIST.             (line  80)
 * Linux:                                 Troubleshooting.     (line  53)
 * Linux <1>:                             Interacting.         (line  33)
 * Linux <2>:                             REMCONF.             (line   6)
@@ -4340,6 +4343,7 @@ Index
 * NCBI, National Center for Biotechnology Information: PROTBASE.
                                                               (line   6)
 * network type field:                    Special File Fields. (line  11)
+  networks:                              See also web pages.
 * networks, gawk and:                    Using Networking.    (line   6)
 * networks, gawk and, connections:       Special File Fields. (line  56)
 * networks, gawk and, connections <1>:   TCP Connecting.      (line   6)
@@ -4349,7 +4353,7 @@ Index
 * networks, gawk and, troubleshooting:   Caveats.             (line   6)
 * networks, ports, reserved:             Setting Up.          (line  39)
 * networks, ports, specifying:           Special File Fields. (line  24)
-* Numerical Recipes:                     STATIST.             (line  37)
+* Numerical Recipes:                     STATIST.             (line  36)
 * ORS variable, HTTP and:                Web page.            (line  29)
 * ORS variable, POP and:                 Email.               (line  38)
 * PANIC program:                         PANIC.               (line   6)
@@ -4362,7 +4366,7 @@ Index
 * POP (Post Office Protocol):            Email.               (line   6)
 * POP (Post Office Protocol) <1>:        Email.               (line  38)
 * Post Office Protocol (POP):            Email.               (line   6)
-* PostScript:                            STATIST.             (line 163)
+* PostScript:                            STATIST.             (line 162)
 * PROLOG:                                Challenges.          (line  75)
 * PROTBASE:                              PROTBASE.            (line   6)
 * protocol field:                        Special File Fields. (line  17)
@@ -4408,6 +4412,7 @@ Index
 * TCP/IP, network type, selecting:       Special File Fields. (line  11)
 * TCP/IP, protocols, selecting:          Special File Fields. (line  17)
 * TCP/IP, sockets and:                   Gawk Special Files.  (line  19)
+  Transmission Control Protocol, See TCP.
 * troubleshooting, gawk, networks:       Caveats.             (line   6)
 * troubleshooting, networks, connections: Troubleshooting.    (line   6)
 * troubleshooting, networks, timeouts:   Caveats.             (line  18)
@@ -4415,8 +4420,10 @@ Index
 * UDP (User Datagram Protocol), TCP and: Interacting.         (line  56)
 * Unix, network ports and:               Setting Up.          (line  39)
 * URLCHK program:                        URLCHK.              (line   6)
+  User Datagram Protocol, See UDP.
 * vertical bar (|), |& operator (I/O):   TCP Connecting.      (line  29)
 * VRML:                                  MAZE.                (line   6)
+  web browsers,, See web service.
 * web pages:                             Web page.            (line   6)
 * web pages, images in:                  Interacting Service. (line 190)
 * web pages, retrieving:                 GETURL.              (line   6)
@@ -4429,66 +4436,65 @@ Index
 * Yahoo!:                                REMCONF.             (line   6)
 * Yahoo! <1>:                            STOXPRED.            (line   6)
 
-
 
 Tag Table:
-Node: Top1122
-Node: Preface4805
-Node: Introduction6224
-Node: Stream Communications7254
-Node: Datagram Communications8436
-Node: The TCP/IP Protocols10078
-Ref: The TCP/IP Protocols-Footnote-110762
-Node: Basic Protocols10919
-Ref: Basic Protocols-Footnote-112972
-Node: Ports13001
-Node: Making Connections14412
-Ref: Making Connections-Footnote-117010
-Ref: Making Connections-Footnote-217057
-Node: Using Networking17238
-Node: Gawk Special Files19597
-Node: Special File Fields21450
-Ref: table-inet-components25438
-Node: Comparing Protocols26753
-Node: File /inet/tcp27287
-Node: File /inet/udp28277
-Ref: File /inet/udp-Footnote-130005
-Node: TCP Connecting30263
-Node: Troubleshooting33794
-Ref: Troubleshooting-Footnote-136586
-Node: Interacting37563
-Node: Setting Up41997
-Node: Email46632
-Ref: Email-Footnote-149078
-Node: Web page49898
-Ref: Web page-Footnote-152770
-Ref: Web page-Footnote-252968
-Node: Primitive Service53462
-Node: Interacting Service56216
-Ref: Interacting Service-Footnote-165467
-Node: CGI Lib65499
-Node: Simple Server72566
-Ref: Simple Server-Footnote-180420
-Node: Caveats80525
-Node: Challenges81678
-Ref: Challenges-Footnote-190458
-Node: Some Applications and Techniques90563
-Node: PANIC93056
-Node: GETURL94790
-Node: REMCONF97443
-Node: URLCHK102977
-Node: WEBGRAB106845
-Node: STATIST111375
-Ref: STATIST-Footnote-1124681
-Node: MAZE125136
-Node: MOBAGWHO131397
-Ref: MOBAGWHO-Footnote-1145545
-Node: STOXPRED145613
-Node: PROTBASE159993
-Ref: PROTBASE-Footnote-1173304
-Node: Links173419
-Node: GNU Free Documentation License176338
-Node: Index201461
+Node: Top1125
+Node: Preface4808
+Node: Introduction6227
+Node: Stream Communications7257
+Node: Datagram Communications8439
+Node: The TCP/IP Protocols10081
+Ref: The TCP/IP Protocols-Footnote-110765
+Node: Basic Protocols10922
+Ref: Basic Protocols-Footnote-112975
+Node: Ports13004
+Node: Making Connections14415
+Ref: Making Connections-Footnote-117013
+Ref: Making Connections-Footnote-217060
+Node: Using Networking17241
+Node: Gawk Special Files19600
+Node: Special File Fields21453
+Ref: table-inet-components25441
+Node: Comparing Protocols26756
+Node: File /inet/tcp27290
+Node: File /inet/udp28280
+Ref: File /inet/udp-Footnote-130008
+Node: TCP Connecting30266
+Node: Troubleshooting33797
+Ref: Troubleshooting-Footnote-136589
+Node: Interacting37566
+Node: Setting Up42000
+Node: Email46635
+Ref: Email-Footnote-149081
+Node: Web page49901
+Ref: Web page-Footnote-152773
+Ref: Web page-Footnote-252971
+Node: Primitive Service53465
+Node: Interacting Service56219
+Ref: Interacting Service-Footnote-165470
+Node: CGI Lib65502
+Node: Simple Server72569
+Ref: Simple Server-Footnote-180423
+Node: Caveats80528
+Node: Challenges81681
+Ref: Challenges-Footnote-190461
+Node: Some Applications and Techniques90566
+Node: PANIC93059
+Node: GETURL94793
+Node: REMCONF97446
+Node: URLCHK102980
+Node: WEBGRAB106848
+Node: STATIST111378
+Ref: STATIST-Footnote-1124683
+Node: MAZE125138
+Node: MOBAGWHO131399
+Ref: MOBAGWHO-Footnote-1145547
+Node: STOXPRED145615
+Node: PROTBASE159995
+Ref: PROTBASE-Footnote-1173307
+Node: Links173422
+Node: GNU Free Documentation License176341
+Node: Index201464
 
 End Tag Table
 

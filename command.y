@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 2004, 2010, 2011, 2014, 2016, 2017, 2019-2021, 2023-2025,
+ * Copyright (C) 2004, 2010, 2011, 2014, 2016, 2017, 2019-2021, 2023-2026,
  * the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
@@ -1627,7 +1627,7 @@ srcfile_generator(const char *text, int state)
 		s = srcfiles->next;
 	}
 	while (s != srcfiles) {
-		if (s->stype != SRC_FILE && s->stype != SRC_INC) {
+		if (s->stype != SRC_FILE && s->stype != SRC_INC && s->stype != SRC_NSINC) {
 			s = s->next;
 			continue;
 		}

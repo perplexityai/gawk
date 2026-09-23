@@ -1,6 +1,6 @@
 dnl Decide whether or not to use the persistent memory allocator
 dnl
-dnl Copyright (C) 2022, 2023, 2025 Free Software Foundation, Inc.
+dnl Copyright (C) 2022, 2023, 2025, 2026 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
 dnl with or without modifications, as long as this notice is preserved.
@@ -10,6 +10,7 @@ AC_DEFUN([GAWK_USE_PERSISTENT_MALLOC],
 AC_REQUIRE([AX_CHECK_COMPILE_FLAG])
 AC_CHECK_SIZEOF([void *])
 use_persistent_malloc=no
+use_paxctl=no
 if test "$SKIP_PERSIST_MALLOC" = no && test $ac_cv_sizeof_void_p -eq 8
 then
 	AC_CHECK_FUNC([mmap])
@@ -24,11 +25,15 @@ then
 				int x = ADDR_NO_RANDOMIZE;
 				]], [[]])],[have_addr_no_randomize=yes],[have_addr_no_randomize=no])
 			;;
- 		*darwin*)
-			true	# On macos we no longer need -no-pie
+		*netbsd1[[01]].*)
+			use_paxctl=yes
 			;;
-		*cygwin* | *CYGWIN* | *solaris2.11* | freebsd13.* | openbsd7.* )
-			true	# nothing to do, exes on these systems are not PIE
+ 		*freebsd1[[2-6]]* | *midnightbsd[[34]].* | \
+ 		*darwin* | *cygwin* | *CYGWIN* | *solaris2.11*)
+			true
+			;;
+		openbsd7.*)
+			LDFLAGS="${LDFLAGS} -no-pie"
 			;;
 		# Other OS's go here...
 		*)
@@ -49,6 +54,7 @@ fi
 
 AM_CONDITIONAL([USE_PERSISTENT_MALLOC], [test "$use_persistent_malloc" = "yes"])
 AM_CONDITIONAL([HAVE_ADDR_NO_RANDOMIZE], [test "$have_addr_no_randomize" = "yes"])
+AM_CONDITIONAL([USE_PAXCTL], [test "$use_paxctl" = "yes"])
 
 if test "$use_persistent_malloc" = "yes"
 then

@@ -3,7 +3,7 @@
  */
 
 /*
- * Copyright (C) 1986, 1988, 1989, 1991-2023, 2025,
+ * Copyright (C) 1986, 1988, 1989, 1991-2023, 2025, 2026
  * the Free Software Foundation, Inc.
  *
  * This file is part of GAWK, the GNU implementation of the
@@ -1128,7 +1128,7 @@ do_split(int nargs)
 	if (nargs == 4) {
 		static bool warned = false;
 
-		if (do_traditional || do_posix) {
+		if (do_traditional) {
 			fatal(_("split: fourth argument is a gawk extension"));
 		}
 		sep_arr = POP_PARAM();
@@ -1148,6 +1148,14 @@ do_split(int nargs)
 		fatal(_("split: second argument is not an array"));
 	check_symtab_functab(arr, "split",
 			_("%s: cannot use %s as second argument"));
+
+	// Someone passed an array element to be turned into
+	// a subarray, so let's warn about it.
+	static bool warned = false;
+	if (do_lint_extensions && ! warned && arr->parent_array != NULL) {
+		warned = true;
+		lintwarn(_("multidimensional arrays are a gawk extension"));
+	}
 
 	if (sep_arr != NULL) {
 		if (sep_arr == arr)
@@ -1245,6 +1253,14 @@ do_patsplit(int nargs)
 		fatal(_("patsplit: second argument is not an array"));
 	check_symtab_functab(arr, "patsplit",
 			_("%s: cannot use %s as second argument"));
+
+	// Someone passed an array element to be turned into
+	// a subarray, so let's warn about it.
+	static bool warned = false;
+	if (do_lint_extensions && ! warned && arr->parent_array != NULL) {
+		warned = true;
+		lintwarn(_("multidimensional arrays are a gawk extension"));
+	}
 
 	src = POP_SCALAR();
 	if (src->type == Node_param_list) {
@@ -1638,7 +1654,7 @@ set_FPAT()
 
 	if (do_lint_extensions && ! warned) {
 		warned = true;
-		lintwarn(_("`FPAT' is a gawk extension"));
+		lintwarn(_("FPAT is a gawk extension"));
 	}
 	if (do_traditional)	/* quick and dirty, does the trick */
 		return;

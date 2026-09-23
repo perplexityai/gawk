@@ -5,7 +5,7 @@ Copyright © 2022, 2025 Terence Kelly
 <tpkelly@eecs.umich.edu>
 <tpkelly@cs.princeton.edu>
 <tpkelly@acm.org>
-<http://web.eecs.umich.edu/~tpkelly/pma/>
+<https://web.eecs.umich.edu/~tpkelly/pma/>
 <https://dl.acm.org/profile/81100523747>
 
 Permission is granted to copy, distribute and/or modify this document
@@ -36,7 +36,7 @@ Copyright © 2022, 2025 Terence Kelly
 <tpkelly@eecs.umich.edu>
 <tpkelly@cs.princeton.edu>
 <tpkelly@acm.org>
-<http://web.eecs.umich.edu/~tpkelly/pma/>
+<https://web.eecs.umich.edu/~tpkelly/pma/>
 <https://dl.acm.org/profile/81100523747>
 
 Permission is granted to copy, distribute and/or modify this document
@@ -97,7 +97,7 @@ in:
 You can find the latest version of this manual, and also the "director's
 cut," at the web site for the persistent memory allocator used in
 pm-‘gawk’:
-               <http://web.eecs.umich.edu/~tpkelly/pma/>
+              <https://web.eecs.umich.edu/~tpkelly/pma/>
 
 
 Two publications describe the persistent memory allocator and early
@@ -1209,30 +1209,30 @@ anticipated.  I'm curious to see what new purposes you find for it.
 
 
 Tag Table:
-Node: Top811
-Node: Introduction2026
-Ref: Introduction-Footnote-14429
-Node: Quick Start4533
-Node: Examples7628
-Node: Performance16717
-Node: Constant-Time Array Access17425
-Node: Virtual Memory and Big Data20775
-Ref: Virtual Memory and Big Data-Footnote-124379
-Node: Sparse Heap Files24519
-Node: Persistence versus Durability27708
-Ref: Persistence versus Durability-Footnote-131169
-Ref: Persistence versus Durability-Footnote-231415
-Node: Experiments31809
-Node: Results43544
-Node: Data Integrity47169
-Ref: Data Integrity-Footnote-150007
-Ref: Data Integrity-Footnote-250104
-Ref: Data Integrity-Footnote-350256
-Ref: Data Integrity-Footnote-450350
-Node: Acknowledgments50729
-Node: Installation52061
-Node: Debugging57870
-Node: History59765
+Node: Top812
+Node: Introduction2028
+Ref: Introduction-Footnote-14431
+Node: Quick Start4535
+Node: Examples7630
+Node: Performance16719
+Node: Constant-Time Array Access17427
+Node: Virtual Memory and Big Data20777
+Ref: Virtual Memory and Big Data-Footnote-124381
+Node: Sparse Heap Files24521
+Node: Persistence versus Durability27710
+Ref: Persistence versus Durability-Footnote-131171
+Ref: Persistence versus Durability-Footnote-231417
+Node: Experiments31811
+Node: Results43546
+Node: Data Integrity47171
+Ref: Data Integrity-Footnote-150009
+Ref: Data Integrity-Footnote-250106
+Ref: Data Integrity-Footnote-350258
+Ref: Data Integrity-Footnote-450352
+Node: Acknowledgments50731
+Node: Installation52063
+Node: Debugging57872
+Node: History59767
 
 End Tag Table
 

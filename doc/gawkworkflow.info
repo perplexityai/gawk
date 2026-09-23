@@ -1,11 +1,11 @@
 This is gawkworkflow.info, produced by makeinfo version 7.1 from
 gawkworkflow.texi.
 
-Copyright © 2017, 2018, 2019, 2020, 2022, 2023 Free Software Foundation,
-Inc.
+Copyright © 2017, 2018, 2019, 2020, 2022, 2023, 2026 Free Software
+Foundation, Inc.
 
 
-   This is Edition 0.75 of ‘Participating in ‘gawk’ Development’.
+   This is Edition 0.76 of ‘Participating in ‘gawk’ Development’.
 
    Permission is granted to copy, distribute and/or modify this document
 under the terms of the GNU Free Documentation License, Version 1.3 or
@@ -36,11 +36,11 @@ General Introduction
 This file describes how to participate in software development for GNU
 Awk (‘gawk’) (http://www.gnu.org/software/gawk).
 
-   Copyright © 2017, 2018, 2019, 2020, 2022, 2023 Free Software
+   Copyright © 2017, 2018, 2019, 2020, 2022, 2023, 2026 Free Software
 Foundation, Inc.
 
 
-   This is Edition 0.75 of ‘Participating in ‘gawk’ Development’.
+   This is Edition 0.76 of ‘Participating in ‘gawk’ Development’.
 
    Permission is granted to copy, distribute and/or modify this document
 under the terms of the GNU Free Documentation License, Version 1.3 or
@@ -958,7 +958,7 @@ add’ and ‘git commit’:
      ⊣ First, rewinding head to replay your work on top of it...
      ⊣ Applying: Demo change.
      ⊣ Using index info to reconstruct a base tree...
-     ⊣ M	main.c
+     ⊣ M      main.c
      ⊣ Falling back to patching base and 3-way merge...
      ⊣ Auto-merging main.c
      ⊣ CONFLICT (content): Merge conflict in main.c
@@ -1164,7 +1164,7 @@ without commit access:
 
   2. Update the ‘ChangeLog’.
 
-  3. If necessary, update the documentation: ‘doc/gawktexi.in’ and/or
+  3. If necessary, update the documentation: ‘doc/gawk.texi’ and/or
      ‘doc/gawk.1’.
 
   4. Use ‘git diff > mychange.diff’ to create a patch file.  (If you
@@ -1828,7 +1828,7 @@ Index
 * fixes, propagating to other branches:  General practices.    (line 10)
 * gawk.1 manual page:                    Developing patches.   (line 13)
 * gawk.pot file:                         GNU Tools.            (line 27)
-* gawktexi.in documentation:             Developing patches.   (line 13)
+* gawk.texi documentation:               Developing patches.   (line 13)
 * GCC, the GNU Compiler Collection:      Compilers.            (line  6)
 * generating a single patch:             Submitting Changes.   (line 14)
 * generating multiple patches:           Submitting Changes.   (line 29)
@@ -1998,69 +1998,69 @@ Index
 
 
 Tag Table:
-Node: Top1148
-Node: Preface5273
-Node: Intended Audience5842
-Node: This Manual6724
-Node: Conventions8277
-Node: Acknowledgments9782
-Node: Reviewers10219
-Node: Contributing10540
-Node: Using Git13964
-Node: Push Pull14720
-Node: Repo Copies16277
-Ref: savannah-repo17284
-Ref: your-repo18338
-Ref: Repo Copies-Footnote-120052
-Node: Local Branches20109
-Ref: your-repo-221926
-Ref: Local Branches-Footnote-123011
-Node: Branches are state23069
-Node: Repo State23800
-Node: Local State25984
-Node: Remotes26648
-Node: Configuring git27999
-Ref: Configuring git-Footnote-130397
-Node: Development without commit access30566
-Node: Cloning31626
-Ref: Cloning-Footnote-133189
-Node: Switching Branches33256
-Node: Starting A New Branch33884
-Ref: Starting A New Branch-Footnote-135858
-Ref: Starting A New Branch-Footnote-235916
-Node: Undoing a change35996
-Node: Saving Without Committing36620
-Node: Updating38198
-Node: Rebasing38713
-Node: Merge Conflicts39335
-Node: Submitting Changes41610
-Ref: Submitting Changes-Footnote-144069
-Ref: Submitting Changes-Footnote-244106
-Ref: Submitting Changes-Footnote-344142
-Node: Removing Branches44188
-Node: Points to remember44724
-Node: Development with commit access46429
-Node: Initial setup47082
-Node: ssh clone47878
-Node: Developing patches48468
-Node: Developing new features49884
-Node: Developing fixes51796
-Node: General practices52883
-Node: Repo Maintenance57690
-Ref: Repo Maintenance-Footnote-160585
-Node: Development Stuff60721
-Node: Coding style61288
-Ref: Coding style-Footnote-161950
-Node: Doing paperwork62040
-Node: Tools62839
-Node: GNU Tools63429
-Node: Compilers65662
-Ref: Compilers-Footnote-168328
-Node: Debugging68366
-Node: Cheat Sheet69177
-Node: Resources73266
-Node: TODO73851
-Node: Index74073
+Node: Top1154
+Node: Preface5285
+Node: Intended Audience5854
+Node: This Manual6736
+Node: Conventions8289
+Node: Acknowledgments9794
+Node: Reviewers10231
+Node: Contributing10552
+Node: Using Git13976
+Node: Push Pull14732
+Node: Repo Copies16289
+Ref: savannah-repo17296
+Ref: your-repo18350
+Ref: Repo Copies-Footnote-120064
+Node: Local Branches20121
+Ref: your-repo-221938
+Ref: Local Branches-Footnote-123023
+Node: Branches are state23081
+Node: Repo State23812
+Node: Local State25996
+Node: Remotes26660
+Node: Configuring git28011
+Ref: Configuring git-Footnote-130409
+Node: Development without commit access30578
+Node: Cloning31638
+Ref: Cloning-Footnote-133201
+Node: Switching Branches33268
+Node: Starting A New Branch33896
+Ref: Starting A New Branch-Footnote-135870
+Ref: Starting A New Branch-Footnote-235928
+Node: Undoing a change36008
+Node: Saving Without Committing36632
+Node: Updating38210
+Node: Rebasing38725
+Node: Merge Conflicts39347
+Node: Submitting Changes41627
+Ref: Submitting Changes-Footnote-144086
+Ref: Submitting Changes-Footnote-244123
+Ref: Submitting Changes-Footnote-344159
+Node: Removing Branches44205
+Node: Points to remember44741
+Node: Development with commit access46446
+Node: Initial setup47099
+Node: ssh clone47895
+Node: Developing patches48485
+Node: Developing new features49899
+Node: Developing fixes51811
+Node: General practices52898
+Node: Repo Maintenance57705
+Ref: Repo Maintenance-Footnote-160600
+Node: Development Stuff60736
+Node: Coding style61303
+Ref: Coding style-Footnote-161965
+Node: Doing paperwork62055
+Node: Tools62854
+Node: GNU Tools63444
+Node: Compilers65677
+Ref: Compilers-Footnote-168343
+Node: Debugging68381
+Node: Cheat Sheet69192
+Node: Resources73281
+Node: TODO73866
+Node: Index74088
 
 End Tag Table
 

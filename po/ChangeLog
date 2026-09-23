@@ -1,3 +1,104 @@
+2026-02-22         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* 5.4.0: Release tar ball made.
+
+2026-02-19         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* es.po: Updated.
+
+2026-02-13         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* fr.po, id.po: Updated.
+
+2026-02-12         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* ar.po, bg.po, de.po, ko.po, pl.po, pt.po, ro.po, uk.po: Updated.
+
+2026-02-08         Antonio Giovanni Colombo   <azc100@gmail.com>
+
+	* it.po: Updated.
+
+2026-02-02         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* ar.po: New file (Arabic).
+	* LINGUAS: Updated.
+
+2026-02-01         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* ca.gmo, da.gmo, fi.gmo, ja.gmo, ka.gmo, ms.gmo, vi.gmo: Removed
+	from Git.
+	* he.po, he-visual.po: Updated.
+
+2026-01-26         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* LINGUAS: Removed ca, da, fi, ja, ka, ms, vi. These translations
+	are too out-of-date.
+
+2026-01-25         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* bg.po, fr.po, ko.po, pl.po, pt.po, ro.po, sv.po,
+	uk.po: Updated from the translation project.
+
+2026-01-08         Antonio Giovanni Colombo   <azc100@gmail.com>
+
+	* it.po: Updated.
+
+2026-01-05         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* POTFILES.in: Updated with more files.
+
+2025-12-28         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* he.po, he-visual.po: Updated.
+
+2025-08-27         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* he.po: Small translation fix.
+	* he-visual.po: Updated.
+
+2025-08-19         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* he.po: Add two translations.
+	* he-visual.po: Updated.
+
+2025-08-18         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* he.po: Small fix.
+	* he-visual.po: New file.
+
+2025-08-17         Yaron Shahrabani      <sh.yaron@gmail.com>
+
+	* he.po: Updated.
+
+2025-07-20         Antonio Giovanni Colombo   <azc100@gmail.com>
+
+	* it.po: Updated.
+
+2025-07-16         Antonio Giovanni Colombo   <azc100@gmail.com>
+
+	* it.po: Updated.
+
+2025-05-30         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* zh_CN.po: Updated.
+
+2025-05-25         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* sr.po: Updated.
+
+2025-05-16         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* xhe.po: Removed.
+
+2025-05-16         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* he.po: Updated!
+	* LINGUAS: Add he.po.
+
+2025-05-15         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* es.po: Updated.
+
 2025-04-02         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* 5.3.2: Release tar made.
@@ -11,6 +112,10 @@
 2025-03-23         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* pt.po: Updated.
+
+2025-03-09         Yaron Shahrabani	 <sh.yaron@gmail.com>
+
+	* xhe.po: Continuing to update.
 
 2025-03-05         Arnold D. Robbins     <arnold@skeeve.com>
 
