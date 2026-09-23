@@ -59,7 +59,7 @@
 static char * vms_reformat(const char *format)
 {
     char * new_format;
-    int format_len;
+    size_t format_len;
     const char *old_f;
     char * new_f;
     int in_format = 0;
@@ -74,7 +74,7 @@ static char * vms_reformat(const char *format)
         errno = EINVAL;
         return NULL;
       }
-    new_format = malloc(format_len);
+    new_format = malloc(format_len + 1);
     if (new_format == NULL)
         return NULL;
     old_f = format;
